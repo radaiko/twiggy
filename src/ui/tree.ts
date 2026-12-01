@@ -5,6 +5,7 @@ import { buildTree } from '../lib/branch-tree';
 import type { CollectedRow } from '../lib/collector';
 import { COPY } from '../lib/copy';
 import type { Entry, EntryAvailability } from '../lib/native-actions';
+import type { NativeRow } from '../lib/native-reader';
 import { focusAfterCollapse, next, typeAhead } from '../lib/tree-nav';
 import type { NavKey } from '../lib/tree-nav';
 import { countDescription, countText, flatten, openSet, toggle } from '../lib/tree-view-model';
@@ -17,16 +18,9 @@ export type TreeSection = {
   rows: readonly CollectedRow[];
 };
 
-export type BranchInfo = {
-  isDefault?: boolean;
-  isProtected?: boolean;
-  /** The native "Updated" column, so the tree does not drop information GitHub shows. */
-  updated?: { text: string; title: string } | null;
-  /** The native check-status badge, with its own accessible label. */
-  checks?: { text: string; label: string } | null;
-  /** The native pull-request link for this branch, when GitHub shows one. */
-  pullRequest?: { text: string; href: string; label: string } | null;
-};
+export type BranchInfo = Partial<
+  Pick<NativeRow, 'isDefault' | 'isProtected' | 'updated' | 'checks' | 'pullRequest' | 'divergence'>
+>;
 
 export type TreeOptions = {
   scope: string;
@@ -273,7 +267,16 @@ function row(
   const ownBranch = folders && vnode.isLeaf ? COPY.openBranch(vnode.fullPath) : '';
   item.setAttribute(
     'aria-label',
-    [folders ? folder : vnode.fullPath, ownBranch, ...badgeText, info?.updated?.text ?? '', info?.checks?.label ?? '']
+    [
+      folders ? folder : vnode.fullPath,
+      ownBranch,
+      ...badgeText,
+      info?.updated?.author ?? '',
+      info?.updated?.text ?? '',
+      info?.checks?.label ?? '',
+      info?.divergence?.label ?? '',
+      info?.pullRequest?.label ?? '',
+    ]
       .filter((part) => part !== '')
       .join(' '),
   );
@@ -298,22 +301,49 @@ function row(
   return item;
 }
 
-// The row metadata GitHub's own table shows, in the same compact form: date, check count,
-// pull request. Each part carries the native label it came with.
+// The row metadata GitHub's own table shows, in the same compact form: who updated it and when,
+// the check count with its state, the behind/ahead counts and the pull request. Each part carries
+// the native label it came with.
 function metaOf(doc: Document, info: BranchInfo | undefined): HTMLElement | null {
   if (info === undefined) return null;
   const parts: HTMLElement[] = [];
+  if (info.updated?.author) {
+    const node = element('span', 'twiggy-meta-author', info.updated.author, doc);
+    node.title = COPY.updatedBy(info.updated.author);
+    parts.push(node);
+  }
   if (info.updated) {
     const node = element('span', 'twiggy-meta-updated', info.updated.text, doc);
     if (info.updated.title !== '') node.title = info.updated.title;
     parts.push(node);
   }
   if (info.checks) {
-    const node = element('span', 'twiggy-meta-checks', info.checks.text, doc);
+    const node = element('span', 'twiggy-meta-checks', undefined, doc);
+    if (info.checks.state !== '') {
+      const dot = element('span', 'twiggy-meta-dot', undefined, doc);
+      dot.setAttribute('aria-hidden', 'true');
+      dot.dataset.state = info.checks.state;
+      node.append(dot);
+    }
+    node.append(info.checks.text);
     if (info.checks.label !== '') {
       node.title = info.checks.label;
       node.setAttribute('aria-label', info.checks.label);
     }
+    parts.push(node);
+  }
+  if (info.divergence) {
+    const { ahead, behind, label } = info.divergence;
+    const node = element(
+      'span',
+      'twiggy-meta-divergence',
+      `${COPY.aheadCount(ahead)} ${COPY.behindCount(behind)}`,
+      doc,
+    );
+    // The same sentence GitHub gives its chart, so the numbers never stand alone.
+    node.setAttribute('role', 'img');
+    node.setAttribute('aria-label', label);
+    node.title = label;
     parts.push(node);
   }
   if (info.pullRequest) {
@@ -321,6 +351,7 @@ function metaOf(doc: Document, info: BranchInfo | undefined): HTMLElement | null
     link.className = 'twiggy-meta-pr';
     link.href = info.pullRequest.href;
     link.textContent = info.pullRequest.text;
+    if (info.pullRequest.state !== '') link.dataset.state = info.pullRequest.state;
     if (info.pullRequest.label !== '') link.setAttribute('aria-label', info.pullRequest.label);
     parts.push(link);
   }

@@ -413,15 +413,66 @@ span.twiggy-disclosure {
 }
 
 .twiggy-meta-updated,
-.twiggy-meta-checks {
+.twiggy-meta-checks,
+.twiggy-meta-author {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Who updated the branch last, as GitHub's "Updated" column shows it. */
+.twiggy-meta-author {
+  flex: 0 1 auto;
+}
+
+/* The check-status state GitHub conveys with an icon: pending, success or failure. */
+.twiggy-meta-checks {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--twiggy-space-1);
+}
+
+.twiggy-meta-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--fgColor-attention, #9a6700);
+}
+
+.twiggy-meta-dot[data-state="success"] {
+  background-color: var(--twiggy-success);
+}
+
+.twiggy-meta-dot[data-state="failure"] {
+  background-color: var(--twiggy-danger);
+}
+
+/* GitHub's "Behind Ahead" column, in the order its own label reads: ahead, then behind. */
+.twiggy-meta-divergence {
+  flex: none;
 }
 
 .twiggy-meta-pr {
   flex: none;
   color: var(--twiggy-accent);
   text-decoration: none;
+}
+
+.twiggy-meta-pr[data-state="open"] {
+  color: var(--twiggy-success);
+}
+
+.twiggy-meta-pr[data-state="draft"] {
+  color: var(--twiggy-muted-ink);
+}
+
+.twiggy-meta-pr[data-state="merged"] {
+  color: var(--fgColor-done, #8250df);
+}
+
+.twiggy-meta-pr[data-state="closed"] {
+  color: var(--twiggy-danger);
 }
 
 .twiggy-meta-pr:hover {

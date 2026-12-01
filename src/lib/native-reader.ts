@@ -80,12 +80,14 @@ export type NativeRow = {
   isDefault: boolean;
   isProtected: boolean;
   section: string | null;
-  /** The "Updated" column as GitHub renders it: the visible date and its exact timestamp. */
-  updated: { text: string; title: string } | null;
-  /** The check-status badge's count and its accessible label. */
-  checks: { text: string; label: string } | null;
-  /** The row's pull request link, when it has one. */
-  pullRequest: { text: string; href: string; label: string } | null;
+  /** The "Updated" column: who updated it, the visible date and the exact timestamp. */
+  updated: { author: string | null; text: string; title: string } | null;
+  /** The check-status badge: its count, its state and GitHub's own label. */
+  checks: { text: string; label: string; state: string } | null;
+  /** The row's pull request: number, state, destination and GitHub's own label. */
+  pullRequest: { text: string; href: string; label: string; state: string } | null;
+  /** The "Behind Ahead" column, with the sentence GitHub gives the chart. */
+  divergence: { ahead: number; behind: number; label: string } | null;
 };
 
 // Sections in document order; a table without a title h2 is an unnamed page, not a section.
@@ -102,23 +104,50 @@ function sectionsOf(doc: Document): { region: ParentNode; section: string | null
 }
 
 // The columns GitHub puts beside the name. Read by what they are (a time element, the checks
-// badge, a pull-request link), never by column position, which differs per row.
-function readMeta(row: Element | null): Pick<NativeRow, 'updated' | 'checks' | 'pullRequest'> {
-  if (row === null) return { updated: null, checks: null, pullRequest: null };
+// badge, the behind/ahead chart, a pull-request link), never by column position, which differs
+// per row: the default branch has no chart and its pull-request cell holds the merge queue.
+function readMeta(
+  row: Element | null,
+): Pick<NativeRow, 'updated' | 'checks' | 'pullRequest' | 'divergence'> {
+  if (row === null) return { updated: null, checks: null, pullRequest: null, divergence: null };
   const time = row.querySelector('relative-time');
+  const author = row.querySelector('a[class*="UserLink"]')?.getAttribute('href') ?? '';
   const checks = row.querySelector<HTMLElement>('[data-testid="checks-status-badge-button"]');
+  const chart = row.querySelector('[role="img"][aria-label^="Ahead and behind counts"]');
   const pull = row.querySelector<HTMLAnchorElement>('a[data-hovercard-type="pull_request"]');
   const text = (node: Element | null): string => node?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  const checksLabel = checks?.getAttribute('aria-label') ?? '';
+  const pullLabel = pull?.getAttribute('aria-label') ?? '';
+  const divergence = /(\d+) ahead, (\d+) behind/.exec(chart?.getAttribute('aria-label') ?? '');
   return {
-    updated: text(time) === '' ? null : { text: text(time), title: time?.getAttribute('title') ?? '' },
-    checks: text(checks) === '' ? null : { text: text(checks), label: checks?.getAttribute('aria-label') ?? '' },
+    updated:
+      text(time) === ''
+        ? null
+        : {
+            author: author.split('/').filter(Boolean).pop() ?? null,
+            text: text(time),
+            title: time?.getAttribute('title') ?? '',
+          },
+    checks:
+      text(checks) === ''
+        ? null
+        : { text: text(checks), label: checksLabel, state: checksLabel.replace(/^Status checks:\s*/, '') },
     pullRequest:
       pull === null
         ? null
         : {
             text: text(pull),
             href: pull.getAttribute('href') ?? '',
-            label: pull.getAttribute('aria-label') ?? '',
+            label: pullLabel,
+            state: pullLabel.split(' ')[0]?.toLowerCase() ?? '',
+          },
+    divergence:
+      divergence === null
+        ? null
+        : {
+            ahead: Number(divergence[1]),
+            behind: Number(divergence[2]),
+            label: chart?.getAttribute('aria-label') ?? '',
           },
   };
 }
