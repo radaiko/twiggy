@@ -288,7 +288,7 @@ describe('branch rows', () => {
     expect(other!.getAttribute('aria-label')).not.toContain(COPY.defaultBadge);
   });
 
-  // @req REQ-TR-3
+  // @req REQ-TR-14
   it('keeps the metadata GitHub shows beside the branch name', () => {
     const rows_: CollectedRow[] = [{ name: 'main', section: null }];
     const found = rows(
@@ -297,12 +297,22 @@ describe('branch rows', () => {
           scope: SCOPE,
           info: {
             main: {
-              updated: { text: 'Nov 20, 2026', title: 'Nov 20, 2026, 8:51 PM UTC' },
-              checks: { text: '2 / 3', label: 'Status checks: pending' },
+              updated: {
+                author: 'vritant24',
+                text: 'Nov 20, 2026',
+                title: 'Nov 20, 2026, 8:51 PM UTC',
+              },
+              checks: { text: '2 / 3', label: 'Status checks: pending', state: 'pending' },
+              divergence: {
+                ahead: 2,
+                behind: 13,
+                label: 'Ahead and behind counts: 2 ahead, 13 behind',
+              },
               pullRequest: {
                 text: '#349548',
                 href: 'https://github.com/o/r/pull/349548',
                 label: 'Open pull request #349548',
+                state: 'open',
               },
             },
           },
@@ -310,16 +320,27 @@ describe('branch rows', () => {
       ),
     );
     const row = found[0]!;
+    const author = row.querySelector('.twiggy-meta-author');
+    expect(author?.textContent).toBe('vritant24');
+    expect(author?.getAttribute('title')).toBe('Updated by vritant24');
     expect(row.querySelector('.twiggy-meta-updated')?.textContent).toBe('Nov 20, 2026');
     expect(row.querySelector('.twiggy-meta-updated')?.getAttribute('title')).toBe('Nov 20, 2026, 8:51 PM UTC');
     expect(row.querySelector('.twiggy-meta-checks')?.textContent).toBe('2 / 3');
     expect(row.querySelector('.twiggy-meta-checks')?.getAttribute('aria-label')).toBe('Status checks: pending');
+    const dot = row.querySelector<HTMLElement>('.twiggy-meta-dot');
+    expect(dot?.dataset.state).toBe('pending');
+    expect(dot?.getAttribute('aria-hidden')).toBe('true');
+    const divergence = row.querySelector('.twiggy-meta-divergence');
+    expect(divergence?.textContent).toBe('↑2 ↓13');
+    expect(divergence?.getAttribute('aria-label')).toBe('Ahead and behind counts: 2 ahead, 13 behind');
     const pr = row.querySelector<HTMLAnchorElement>('.twiggy-meta-pr');
     expect(pr?.textContent).toBe('#349548');
     expect(pr?.getAttribute('href')).toBe('https://github.com/o/r/pull/349548');
     expect(pr?.getAttribute('aria-label')).toBe('Open pull request #349548');
+    expect(pr?.dataset.state).toBe('open');
     // The metadata also reaches the row's accessible name.
     expect(row.getAttribute('aria-label')).toContain('Status checks: pending');
+    expect(row.getAttribute('aria-label')).toContain('Ahead and behind counts: 2 ahead, 13 behind');
   });
 
   // @req REQ-TR-3

@@ -7,6 +7,10 @@ export const COPY = {
   // GitHub's own badge labels, shown on a branch row (REQ-TR-3).
   defaultBadge: 'Default',
   protectedBadge: 'Protected',
+  // The compact form of GitHub's "Behind Ahead" column, beside the branch name.
+  updatedBy: (login: string) => `Updated by ${login}`,
+  aheadCount: (n: number) => `↑${n}`,
+  behindCount: (n: number) => `↓${n}`,
   switchLabel: 'Tree view',
   switchDescription: "Group branch names into folders. Turn off to use GitHub's list.",
   unsupportedSwitchDescription: 'Reload after GitHub finishes loading, or use the native list.',

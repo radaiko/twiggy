@@ -613,6 +613,7 @@ describe('mount', () => {
   });
 
   // @req REQ-TR-3
+  // @req REQ-TR-14
   it('shows the row metadata GitHub shows, in the tree', async () => {
     load('vscode-all-first.html');
     document.querySelector('nav[aria-label="Pagination"]')?.remove();
@@ -622,8 +623,17 @@ describe('mount', () => {
     expect(wired.view()).toBe('tree-complete');
     const updated = [...document.querySelectorAll('.twiggy-meta-updated')].map((node) => node.textContent);
     expect(updated[0]).toBe('Nov 20, 2026');
+    expect(document.querySelector('.twiggy-meta-author')?.textContent).toBe('github-merge-queue');
     expect(document.querySelector('.twiggy-meta-pr')?.getAttribute('href')).toContain('/pull/');
-    expect(document.querySelector('.twiggy-meta-checks')?.getAttribute('aria-label')).toMatch(/^Status checks:/);
+    const checks = document.querySelector('.twiggy-meta-checks');
+    expect(checks?.getAttribute('aria-label')).toMatch(/^Status checks:/);
+    const states = [...document.querySelectorAll('.twiggy-meta-dot')].map((dot) => dot.getAttribute('data-state'));
+    expect(states.length).toBeGreaterThan(0);
+    for (const state of states) expect(['pending', 'success', 'failure']).toContain(state);
+    // The default branch has no behind/ahead chart; a branch that does shows both counts.
+    const divergence = [...document.querySelectorAll('.twiggy-meta-divergence')];
+    expect(divergence.length).toBeGreaterThan(0);
+    expect(divergence[0]?.getAttribute('aria-label')).toMatch(/^Ahead and behind counts: \d+ ahead, \d+ behind$/);
   });
 
   // @req REQ-TB-4

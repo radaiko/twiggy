@@ -177,6 +177,7 @@ describe('readRows', () => {
     const rows = readRows(load('vscode-all-first.html'));
     expect(Object.keys(rows[0] ?? {}).sort()).toEqual([
       'checks',
+      'divergence',
       'href',
       'isDefault',
       'isProtected',
@@ -185,14 +186,13 @@ describe('readRows', () => {
       'section',
       'updated',
     ]);
+    // Plain data at every depth: no DOM node survives, and a JSON round trip changes nothing.
+    const walk = (value: unknown): void => {
+      expect(value instanceof Element).toBe(false);
+      if (value !== null && typeof value === 'object') Object.values(value).forEach(walk);
+    };
     for (const row of rows) {
-      for (const value of Object.values(row)) {
-        const plain =
-          value === null ||
-          ['string', 'boolean'].includes(typeof value) ||
-          (typeof value === 'object' && Object.values(value).every((inner) => typeof inner === 'string'));
-        expect(plain).toBe(true);
-      }
+      Object.values(row).forEach(walk);
       expect(JSON.parse(JSON.stringify(row))).toEqual(row);
     }
   });
@@ -244,16 +244,41 @@ describe('findNativeRow', () => {
 });
 
 describe('row metadata', () => {
-  // @req REQ-TR-3
-  it('reads the updated, checks and pull-request columns GitHub shows', () => {
+  // @req REQ-TR-14
+  it('reads every column GitHub shows beside the branch name', () => {
     const rows = readRows(load('vscode-all-first.html'));
     const row = rows.find((candidate) => candidate.name === 'dev/vritant24/hooks-off-customizations');
-    expect(row?.updated).toEqual({ text: 'Nov 20, 2026', title: 'Nov 20, 2026, 9:24 PM UTC' });
-    expect(row?.checks).toEqual({ text: '2 / 3', label: 'Status checks: pending' });
+    expect(row?.updated).toEqual({
+      author: 'vritant24',
+      text: 'Nov 20, 2026',
+      title: 'Nov 20, 2026, 9:24 PM UTC',
+    });
+    expect(row?.checks).toEqual({ text: '2 / 3', label: 'Status checks: pending', state: 'pending' });
+    expect(row?.divergence).toEqual({
+      ahead: 2,
+      behind: 13,
+      label: 'Ahead and behind counts: 2 ahead, 13 behind',
+    });
     expect(row?.pullRequest).toEqual({
       text: '#349548',
       href: 'https://github.com/microsoft/vscode/pull/349548',
       label: 'Open pull request #349548',
+      state: 'open',
     });
+  });
+
+  // @req REQ-TR-14
+  it('reads a bot as the author and a draft pull request as one', () => {
+    const rows = readRows(load('vscode-all-first.html'));
+    expect(rows.find((row) => row.name === 'main')?.updated?.author).toBe('github-merge-queue');
+    const draft = rows.find((row) => row.pullRequest?.state === 'draft');
+    expect(draft?.pullRequest?.label).toMatch(/^Draft pull request #/);
+  });
+
+  // @req REQ-TR-14
+  it('has no divergence on the default branch, whose cell is not a chart', () => {
+    const rows = readRows(load('vscode-all-first.html'));
+    const main = rows.find((row) => row.name === 'main');
+    expect(main?.divergence).toBeNull();
   });
 });
