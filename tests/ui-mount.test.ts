@@ -612,6 +612,20 @@ describe('mount', () => {
     expect(region().querySelectorAll('a[data-component="BranchName"]').length).toBe(6);
   });
 
+  // @req REQ-TR-3
+  it('shows the row metadata GitHub shows, in the tree', async () => {
+    load('vscode-all-first.html');
+    document.querySelector('nav[aria-label="Pagination"]')?.remove();
+    const { wired } = setup('/microsoft/vscode/branches/all', null, true);
+    await settled();
+
+    expect(wired.view()).toBe('tree-complete');
+    const updated = [...document.querySelectorAll('.twiggy-meta-updated')].map((node) => node.textContent);
+    expect(updated[0]).toBe('Nov 20, 2026');
+    expect(document.querySelector('.twiggy-meta-pr')?.getAttribute('href')).toContain('/pull/');
+    expect(document.querySelector('.twiggy-meta-checks')?.getAttribute('aria-label')).toMatch(/^Status checks:/);
+  });
+
   // @req REQ-TB-4
   it('redraws the tree when Expand all and Collapse all are used', async () => {
     load('vscode-all-first.html');

@@ -176,15 +176,22 @@ describe('readRows', () => {
   it('returns plain data with no DOM element on it', () => {
     const rows = readRows(load('vscode-all-first.html'));
     expect(Object.keys(rows[0] ?? {}).sort()).toEqual([
+      'checks',
       'href',
       'isDefault',
       'isProtected',
       'name',
+      'pullRequest',
       'section',
+      'updated',
     ]);
     for (const row of rows) {
       for (const value of Object.values(row)) {
-        expect(value === null || ['string', 'boolean'].includes(typeof value)).toBe(true);
+        const plain =
+          value === null ||
+          ['string', 'boolean'].includes(typeof value) ||
+          (typeof value === 'object' && Object.values(value).every((inner) => typeof inner === 'string'));
+        expect(plain).toBe(true);
       }
       expect(JSON.parse(JSON.stringify(row))).toEqual(row);
     }
@@ -233,5 +240,20 @@ describe('findNativeRow', () => {
     twin.textContent = 'copilot/vscode/webkit-job-timeout';
     const found = findNativeRow(doc, 'copilot/vscode/webkit-job-timeout');
     expect(found?.closest('table')?.getAttribute('aria-labelledby')).toBe('default');
+  });
+});
+
+describe('row metadata', () => {
+  // @req REQ-TR-3
+  it('reads the updated, checks and pull-request columns GitHub shows', () => {
+    const rows = readRows(load('vscode-all-first.html'));
+    const row = rows.find((candidate) => candidate.name === 'dev/vritant24/hooks-off-customizations');
+    expect(row?.updated).toEqual({ text: 'Nov 20, 2026', title: 'Nov 20, 2026, 9:24 PM UTC' });
+    expect(row?.checks).toEqual({ text: '2 / 3', label: 'Status checks: pending' });
+    expect(row?.pullRequest).toEqual({
+      text: '#349548',
+      href: 'https://github.com/microsoft/vscode/pull/349548',
+      label: 'Open pull request #349548',
+    });
   });
 });
