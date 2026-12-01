@@ -80,6 +80,12 @@ export type NativeRow = {
   isDefault: boolean;
   isProtected: boolean;
   section: string | null;
+  /** The "Updated" column as GitHub renders it: the visible date and its exact timestamp. */
+  updated: { text: string; title: string } | null;
+  /** The check-status badge's count and its accessible label. */
+  checks: { text: string; label: string } | null;
+  /** The row's pull request link, when it has one. */
+  pullRequest: { text: string; href: string; label: string } | null;
 };
 
 // Sections in document order; a table without a title h2 is an unnamed page, not a section.
@@ -95,6 +101,28 @@ function sectionsOf(doc: Document): { region: ParentNode; section: string | null
   }));
 }
 
+// The columns GitHub puts beside the name. Read by what they are (a time element, the checks
+// badge, a pull-request link), never by column position, which differs per row.
+function readMeta(row: Element | null): Pick<NativeRow, 'updated' | 'checks' | 'pullRequest'> {
+  if (row === null) return { updated: null, checks: null, pullRequest: null };
+  const time = row.querySelector('relative-time');
+  const checks = row.querySelector<HTMLElement>('[data-testid="checks-status-badge-button"]');
+  const pull = row.querySelector<HTMLAnchorElement>('a[data-hovercard-type="pull_request"]');
+  const text = (node: Element | null): string => node?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  return {
+    updated: text(time) === '' ? null : { text: text(time), title: time?.getAttribute('title') ?? '' },
+    checks: text(checks) === '' ? null : { text: text(checks), label: checks?.getAttribute('aria-label') ?? '' },
+    pullRequest:
+      pull === null
+        ? null
+        : {
+            text: text(pull),
+            href: pull.getAttribute('href') ?? '',
+            label: pull.getAttribute('aria-label') ?? '',
+          },
+  };
+}
+
 // The full name is the title attribute of the inner div, falling back to the link's text — A1.
 function readRow(link: Element, section: string | null): NativeRow {
   const row = link.closest(BRANCH_ROW);
@@ -106,6 +134,7 @@ function readRow(link: Element, section: string | null): NativeRow {
     isDefault: badges.some((badge) => badge.textContent?.trim() === DEFAULT_BADGE_TEXT),
     isProtected: false,
     section,
+    ...readMeta(row),
   };
 }
 

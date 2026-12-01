@@ -273,7 +273,7 @@ describe('branch rows', () => {
       tree(
         render([{ section: null, rows: rows_ }], createExpansion(), {
           scope: SCOPE,
-          badges: { main: { isDefault: true, isProtected: true } },
+          info: { main: { isDefault: true, isProtected: true } },
         }),
       ),
     );
@@ -286,6 +286,48 @@ describe('branch rows', () => {
     // The badges reach assistive technology through the row's name.
     expect(main!.getAttribute('aria-label')).toContain(COPY.defaultBadge);
     expect(other!.getAttribute('aria-label')).not.toContain(COPY.defaultBadge);
+  });
+
+  // @req REQ-TR-3
+  it('keeps the metadata GitHub shows beside the branch name', () => {
+    const rows_: CollectedRow[] = [{ name: 'main', section: null }];
+    const found = rows(
+      tree(
+        render([{ section: null, rows: rows_ }], createExpansion(), {
+          scope: SCOPE,
+          info: {
+            main: {
+              updated: { text: 'Nov 20, 2026', title: 'Nov 20, 2026, 8:51 PM UTC' },
+              checks: { text: '2 / 3', label: 'Status checks: pending' },
+              pullRequest: {
+                text: '#349548',
+                href: 'https://github.com/o/r/pull/349548',
+                label: 'Open pull request #349548',
+              },
+            },
+          },
+        }),
+      ),
+    );
+    const row = found[0]!;
+    expect(row.querySelector('.twiggy-meta-updated')?.textContent).toBe('Nov 20, 2026');
+    expect(row.querySelector('.twiggy-meta-updated')?.getAttribute('title')).toBe('Nov 20, 2026, 8:51 PM UTC');
+    expect(row.querySelector('.twiggy-meta-checks')?.textContent).toBe('2 / 3');
+    expect(row.querySelector('.twiggy-meta-checks')?.getAttribute('aria-label')).toBe('Status checks: pending');
+    const pr = row.querySelector<HTMLAnchorElement>('.twiggy-meta-pr');
+    expect(pr?.textContent).toBe('#349548');
+    expect(pr?.getAttribute('href')).toBe('https://github.com/o/r/pull/349548');
+    expect(pr?.getAttribute('aria-label')).toBe('Open pull request #349548');
+    // The metadata also reaches the row's accessible name.
+    expect(row.getAttribute('aria-label')).toContain('Status checks: pending');
+  });
+
+  // @req REQ-TR-3
+  it('renders no metadata block when the row has none', () => {
+    const found = rows(
+      tree(render([{ section: null, rows: [{ name: 'main', section: null }] }], createExpansion(), { scope: SCOPE })),
+    );
+    expect(found[0]!.querySelector('.twiggy-meta')).toBeNull();
   });
 
   // @req REQ-TR-3

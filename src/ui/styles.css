@@ -397,6 +397,37 @@ span.twiggy-disclosure {
   line-height: 18px;
 }
 
+/* GitHub's own row metadata (updated, checks, pull request), kept beside the name. */
+.twiggy-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--twiggy-space-2);
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--twiggy-muted-ink);
+  font-family: var(--fontStack-system, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.twiggy-meta-updated,
+.twiggy-meta-checks {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.twiggy-meta-pr {
+  flex: none;
+  color: var(--twiggy-accent);
+  text-decoration: none;
+}
+
+.twiggy-meta-pr:hover {
+  text-decoration: underline;
+}
+
 .twiggy-actions-cell {
   position: sticky;
   inset-inline-end: 0;

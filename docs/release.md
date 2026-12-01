@@ -32,7 +32,12 @@ Nothing private is stored in this repository. Store credentials live only in the
    the AMO dashboard. The manifest declares `twiggy@radaiko.dev` and
    `data_collection_permissions: none`; the SPDX license for a listed version comes
    from `store/amo-metadata.json`, which the workflow passes to `web-ext sign`.
-3. The first `web-ext sign --channel listed` submission creates the version; complete the
+3. Upload the listing icon in the developer hub (**Listing → icon**, use
+   `public/icon/128.png`). AMO does not derive the store icon from the package
+   manifest, and the API has no endpoint for it, so this is a one-time manual upload;
+   without it the store shows a generic placeholder even though Firefox and Chrome show
+   the icon correctly.
+4. The first `web-ext sign --channel listed` submission creates the version; complete the
    listing in the dashboard if AMO asks for it before review.
 
 ### GitHub environment and secrets

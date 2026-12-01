@@ -434,7 +434,7 @@ export function mount(doc: Document, win: Window, runtime: MountRuntime = {}): M
         tree = scoped(renderTree(sections(state.rows), expansion, {
           scope: state.scope?.key ?? '',
           incomplete: view !== 'tree-complete',
-          badges: Object.fromEntries(readRows(doc).map((row) => [row.name, { isDefault: row.isDefault, isProtected: row.isProtected }])),
+          info: Object.fromEntries(readRows(doc).map((row) => [row.name, row])),
           doc,
           // REQ-BA-4: the branch's own native destination, never one built here.
           onOpen: (fullPath) => {

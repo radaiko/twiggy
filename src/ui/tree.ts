@@ -17,12 +17,21 @@ export type TreeSection = {
   rows: readonly CollectedRow[];
 };
 
-export type BranchBadges = { isDefault?: boolean; isProtected?: boolean };
+export type BranchInfo = {
+  isDefault?: boolean;
+  isProtected?: boolean;
+  /** The native "Updated" column, so the tree does not drop information GitHub shows. */
+  updated?: { text: string; title: string } | null;
+  /** The native check-status badge, with its own accessible label. */
+  checks?: { text: string; label: string } | null;
+  /** The native pull-request link for this branch, when GitHub shows one. */
+  pullRequest?: { text: string; href: string; label: string } | null;
+};
 
 export type TreeOptions = {
   scope: string;
   incomplete?: boolean;
-  badges?: Readonly<Record<string, BranchBadges>>;
+  info?: Readonly<Record<string, BranchInfo>>;
   onOpen?: (fullPath: string) => void;
   /**
    * Reports a chosen menu entry for `fullPath` (REQ-BA-1). When set, a branch row's actions
@@ -103,7 +112,7 @@ type Context = {
   expansion: Expansion;
   scope: string;
   incomplete: boolean;
-  badges: Readonly<Record<string, BranchBadges>>;
+  info: Readonly<Record<string, BranchInfo>>;
   doc: Document;
   /** The row every rendered tree of this widget keeps in the tab order while unfocused. */
   active: { id: string | null };
@@ -248,18 +257,25 @@ function row(
     rowEl.append(name);
   }
 
-  const badges: BranchBadges | undefined = folders ? undefined : context.badges[vnode.fullPath];
+  const info: BranchInfo | undefined = folders ? undefined : context.info[vnode.fullPath];
   const badgeText: string[] = [
-    ...(badges?.isDefault ? [COPY.defaultBadge] : []),
-    ...(badges?.isProtected ? [COPY.protectedBadge] : []),
+    ...(info?.isDefault ? [COPY.defaultBadge] : []),
+    ...(info?.isProtected ? [COPY.protectedBadge] : []),
   ];
   for (const text of badgeText) rowEl.append(element('span', 'twiggy-badge', text, doc));
+
+  // The tree keeps GitHub's own row metadata: without it the tree drops information the
+  // native list shows, which is a regression over the page it replaces.
+  const meta = folders ? null : metaOf(doc, info);
+  if (meta !== null) rowEl.append(meta);
 
   const folder = folders ? folderName(vnode, context.incomplete) : '';
   const ownBranch = folders && vnode.isLeaf ? COPY.openBranch(vnode.fullPath) : '';
   item.setAttribute(
     'aria-label',
-    [folders ? folder : vnode.fullPath, ownBranch, ...badgeText].filter((part) => part !== '').join(' '),
+    [folders ? folder : vnode.fullPath, ownBranch, ...badgeText, info?.updated?.text ?? '', info?.checks?.label ?? '']
+      .filter((part) => part !== '')
+      .join(' '),
   );
 
   // REQ-TR-3, REQ-TR-4: every branch row carries its own always-visible actions button; a folder
@@ -280,6 +296,38 @@ function row(
   }
 
   return item;
+}
+
+// The row metadata GitHub's own table shows, in the same compact form: date, check count,
+// pull request. Each part carries the native label it came with.
+function metaOf(doc: Document, info: BranchInfo | undefined): HTMLElement | null {
+  if (info === undefined) return null;
+  const parts: HTMLElement[] = [];
+  if (info.updated) {
+    const node = element('span', 'twiggy-meta-updated', info.updated.text, doc);
+    if (info.updated.title !== '') node.title = info.updated.title;
+    parts.push(node);
+  }
+  if (info.checks) {
+    const node = element('span', 'twiggy-meta-checks', info.checks.text, doc);
+    if (info.checks.label !== '') {
+      node.title = info.checks.label;
+      node.setAttribute('aria-label', info.checks.label);
+    }
+    parts.push(node);
+  }
+  if (info.pullRequest) {
+    const link = doc.createElement('a');
+    link.className = 'twiggy-meta-pr';
+    link.href = info.pullRequest.href;
+    link.textContent = info.pullRequest.text;
+    if (info.pullRequest.label !== '') link.setAttribute('aria-label', info.pullRequest.label);
+    parts.push(link);
+  }
+  if (parts.length === 0) return null;
+  const wrapper = element('span', 'twiggy-meta', undefined, doc);
+  wrapper.append(...parts);
+  return wrapper;
 }
 
 const rowsOf = (root: Element): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(ROW_SELECTOR)];
@@ -471,7 +519,7 @@ export function renderTree(
       expansion,
       scope: options.scope,
       incomplete: options.incomplete ?? false,
-      badges: options.badges ?? {},
+      info: options.info ?? {},
       doc,
       active,
       typed,
