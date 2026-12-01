@@ -22,6 +22,12 @@ use it and ignore the reference hex value.
   completed check only. No positional movement. Reduced motion makes the change
   immediate. Folder opening, sorting and restoration are immediate; no accordion
   animation, no smooth auto-scroll.
+- `twiggy.column`: updated 150px, check status 108px, behind/ahead 112px, pull request
+  104px. Used only when the results pane is at least 900px wide; the branch-name column
+  keeps a 160px minimum and takes the rest. Narrower panes show the same parts inline
+  after the name.
+- `twiggy.heading`: 16px / 24px, weight 600, above the bordered list, never a tinted bar
+  inside it. The toolbar carries no border, tint or shadow; the list box owns the border.
 
 ## Components
 

@@ -61,7 +61,7 @@ Locate a branch within the current GitHub search/view scope and retain native op
 
 GitHub page (unchanged) → native search + native view filters (unchanged) → TreeToolbar → CollectionStatus when applicable → BranchTree OR native results OR TreeEmptyState. BranchRow → branch link + native badges, if present + BranchActionsMenu. NativeActionHandoff reveals the original native row or navigates to its native destination.
 
-TreeToolbar, minimum height 44px, 12px inline padding, 8px gaps:
+TreeToolbar, minimum height 44px, 8px gaps:
 - Left: labelled switch **“Tree view”**, checked when Twiggy owns the results presentation.
 - Right: scope/count text, then text buttons **“Expand all”** and **“Collapse all”** when a tree with folders is displayed.
 - Switch has accessible name “Tree view”; supporting description “Group branch names into folders. Turn off to use GitHub's list.” It must be operable throughout collection.
@@ -69,7 +69,9 @@ TreeToolbar, minimum height 44px, 12px inline padding, 8px gaps:
 
 ### Widths and wireframes
 
-At ~1280px viewport, use the host results width; toolbar is one line. At ~900px, retain one-line toolbar if it fits; native metadata may be omitted from tree rows, never from native fallback. At ~640px, toolbar wraps into two rows: switch first, count and expand/collapse controls second. Status explanation/actions wrap below. Keep branch row height 44px and all controls reachable. This is a desktop extension, not a mobile app; do not invent bottom navigation, a sheet or a sidebar.
+At ~1280px viewport, use the host results width; toolbar is one line. The toolbar sits
+on the page surface: no border, no tint, no card. Section headings from the native page
+stay above their own bordered list, not inside it. At ~900px, retain one-line toolbar if it fits; native metadata may be omitted from tree rows, never from native fallback. At ~640px, toolbar wraps into two rows: switch first, count and expand/collapse controls second. Status explanation/actions wrap below. Keep branch row height 44px and all controls reachable. This is a desktop extension, not a mobile app; do not invent bottom navigation, a sheet or a sidebar.
 
 ```text
 1280
@@ -103,7 +105,9 @@ The tree alone may scroll horizontally for deep indentation/long labels; never m
 - Folders precede leaves with the foundation's fixed case-insensitive, numeric-aware ordering. Do not float the default branch ahead of that ordering.
 - Folder row: disclosure target, folder icon, segment plus literal `/`, then muted descendant branch count. Example: `login/ 12`. Count is loaded distinct branches in the current scope, never GitHub's whole-repository total. In an incomplete tree prefix folder counts with `≥`, for example `≥12`, and accessible description “At least 12 collected branches”.
 - Clicking a folder's label or disclosure toggles it. A folder is not a branch link and has **no actions menu**, rename, compare or delete. No recursive or bulk branch operations.
-- Branch row: indentation, reserved disclosure-column space, branch icon, last segment as a native-destination link, available native default/protected badges, trailing **always visible** kebab button. Hover is not required to discover actions. No custom recency, ahead/behind or PR columns; native fallback retains GitHub's full row information.
+- Branch row: indentation, reserved disclosure-column space, branch icon, last segment as a native-destination link, available native default/protected badges, the metadata GitHub's own table shows beside the name (who updated the branch and when, check status, behind/ahead, pull request), and a trailing **always visible** kebab button. The metadata is read from the native row and never invented.
+- Columns: when the results pane is at least 900px wide, one decorative header row per section labels Branch, Updated, Check status, Behind / Ahead and Pull request, and every row places its parts in those same tracks. The header is `aria-hidden`, sits outside the tree, and is never a tab stop. Indentation applies to the branch-name column only, so deeper rows never shift the metadata. Below 900px the header is hidden and the same parts follow the name inline. The Default badge sits in the Behind / Ahead column, as GitHub places it; Protected stays beside the name.
+- Row height stays a 44px minimum and every row control has a 44 × 44 target. Hover is not required to discover actions.
 - A branch with no slash is a root leaf. Malformed names that the foundation treats as leaves display their whole text literally, escaped as text. Never reinterpret HTML or normalise names.
 - Defensive foundation case of a node that is both leaf and folder: one row with disclosure, folder icon, `segment/`, count, a separately labelled branch link “Open branch {fullPath}”, and its own kebab; disclosure changes only expansion, actions target only that exact branch. Do not create two competing nodes or make folder descendants action targets.
 - For 500+ branches, keep initial collapse, fixed row rhythm and loaded count; no per-folder pagination and no artificial count ceiling. Expand all opens every folder in the collected set. Rendering strategy is the coder's decision, but keyboard traversal and accessible levels/counts must describe the full visible tree, not just a rendered viewport.

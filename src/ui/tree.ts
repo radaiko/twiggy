@@ -62,7 +62,32 @@ const ICONS = {
     '<path d="M12.78 5.22a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L3.22 6.28a.75.75 0 0 1 1.06-1.06L8 8.94l3.72-3.72a.75.75 0 0 1 1.06 0Z"/>',
   kebab:
     '<circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/>',
+  dot: '<path d="M8 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/>',
+  check:
+    '<path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/>',
+  x: '<path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/>',
+  // GitHub's own pull-request states, so a state is legible without its colour.
+  pullRequest:
+    '<path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"/>',
+  pullRequestDraft:
+    '<path d="M3.25 1A2.25 2.25 0 0 1 4 5.372v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.251 2.251 0 0 1 3.25 1Zm9.5 14a2.25 2.25 0 1 1 0-4.5 2.25 2.25 0 0 1 0 4.5ZM2.5 3.25a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0ZM3.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9.5 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM14 7.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm0-4.25a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Z"/>',
+  merge:
+    '<path d="M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z"/>',
+  pullRequestClosed:
+    '<path d="M3.25 1A2.25 2.25 0 0 1 4 5.372v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.251 2.251 0 0 1 3.25 1Zm9.5 5.5a.75.75 0 0 1 .75.75v3.378a2.251 2.251 0 1 1-1.5 0V7.25a.75.75 0 0 1 .75-.75Zm-2.03-5.273a.75.75 0 0 1 1.06 0l.97.97.97-.97a.748.748 0 0 1 1.265.332.75.75 0 0 1-.205.729l-.97.97.97.97a.751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018l-.97-.97-.97.97a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734l.97-.97-.97-.97a.75.75 0 0 1 0-1.06ZM2.5 3.25a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0ZM3.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9.5 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"/>',
 } as const;
+
+// Which Octicon carries a state. Shapes differ per state, so the state survives without colour.
+const CHECK_ICONS: Record<string, keyof typeof ICONS> = {
+  success: 'check',
+  failure: 'x',
+  pending: 'dot',
+};
+const PULL_ICONS: Record<string, keyof typeof ICONS> = {
+  draft: 'pullRequestDraft',
+  merged: 'merge',
+  closed: 'pullRequestClosed',
+};
 
 // Parsing an icon string is not free; the set is tiny and fixed, so parse each kind once.
 const PARSED_ICONS = new Map<keyof typeof ICONS, Element>();
@@ -160,7 +185,7 @@ function actionsCell(
   onActions?: (fullPath: string, entry?: Entry) => void,
   availability?: (fullPath: string) => readonly EntryAvailability[],
 ): HTMLElement {
-  const cell = element('div', 'twiggy-actions-cell', undefined, doc);
+  const cell = element('div', 'twiggy-actions-cell twiggy-col-actions', undefined, doc);
   const button = element('button', 'twiggy-actions-button', undefined, doc);
   button.type = 'button';
   button.setAttribute('aria-label', COPY.actionsFor(fullPath));
@@ -201,6 +226,10 @@ function row(
   const rowEl = element('div', `twiggy-row ${folders ? 'twiggy-folder-row' : 'twiggy-branch-row'}`, undefined, doc);
   rowEl.style.setProperty('--twiggy-level', String(level));
   item.append(rowEl);
+  // The indent lives inside the name cell, so opening a folder or going deeper never shifts the
+  // metadata columns away from their header (REQ-TR-3).
+  const cellName = element('div', 'twiggy-cell-name twiggy-col-name', undefined, doc);
+  rowEl.append(cellName);
 
   // Reads the expansion memory fresh, so a redraw after a toggle sees the new state.
   const isOpen = (fullPath: string) => openSet(context.expansion, context.scope).has(fullPath);
@@ -225,11 +254,11 @@ function row(
     disclosure.setAttribute('aria-label', `${vnode.fullPath}/`);
     disclosure.append(icon(open ? 'chevronDown' : 'chevronRight', doc));
     disclosure.addEventListener('click', toggleFolder);
-    rowEl.append(disclosure);
+    cellName.append(disclosure);
   } else {
-    rowEl.append(element('span', 'twiggy-disclosure', undefined, doc));
+    cellName.append(element('span', 'twiggy-disclosure', undefined, doc));
   }
-  rowEl.append(icon(folders ? 'folder' : 'branch', doc));
+  cellName.append(icon(folders ? 'folder' : 'branch', doc));
 
   const name = element('span', 'twiggy-name', undefined, doc);
   name.setAttribute('title', vnode.fullPath);
@@ -240,23 +269,24 @@ function row(
     const label = element('span', 'twiggy-label', `${vnode.name}/`, doc);
     label.addEventListener('click', toggleFolder);
     name.append(label, ' ', count!);
-    rowEl.append(name);
+    cellName.append(name);
     // REQ-TR-4: a node that is both shows its branch part as its own labelled link.
     if (vnode.isLeaf) {
-      rowEl.append(branchLink(doc, vnode.fullPath, COPY.openBranch(vnode.fullPath), isActive, context.onOpen));
+      cellName.append(branchLink(doc, vnode.fullPath, COPY.openBranch(vnode.fullPath), isActive, context.onOpen));
     }
   } else {
     // REQ-TR-3: the last segment is the link to the branch's native destination.
     name.append(branchLink(doc, vnode.fullPath, vnode.name, isActive, context.onOpen));
-    rowEl.append(name);
+    cellName.append(name);
   }
 
   const info: BranchInfo | undefined = folders ? undefined : context.info[vnode.fullPath];
+  // Protection is a property of the branch name, so its badge stays beside the name.
+  if (info?.isProtected) cellName.append(element('span', 'twiggy-badge', COPY.protectedBadge, doc));
   const badgeText: string[] = [
     ...(info?.isDefault ? [COPY.defaultBadge] : []),
     ...(info?.isProtected ? [COPY.protectedBadge] : []),
   ];
-  for (const text of badgeText) rowEl.append(element('span', 'twiggy-badge', text, doc));
 
   // The tree keeps GitHub's own row metadata: without it the tree drops information the
   // native list shows, which is a regression over the page it replaces.
@@ -301,64 +331,100 @@ function row(
   return item;
 }
 
-// The row metadata GitHub's own table shows, in the same compact form: who updated it and when,
-// the check count with its state, the behind/ahead counts and the pull request. Each part carries
-// the native label it came with.
+// The row metadata GitHub's own table shows, in its columns: who updated it and when, the check
+// count with its state, the behind/ahead counts (or the Default badge, which GitHub puts in that
+// same column) and the pull request. Each part carries the native label it came with.
 function metaOf(doc: Document, info: BranchInfo | undefined): HTMLElement | null {
   if (info === undefined) return null;
   const parts: HTMLElement[] = [];
-  if (info.updated?.author) {
-    const node = element('span', 'twiggy-meta-author', info.updated.author, doc);
-    node.title = COPY.updatedBy(info.updated.author);
-    parts.push(node);
-  }
+
   if (info.updated) {
-    const node = element('span', 'twiggy-meta-updated', info.updated.text, doc);
-    if (info.updated.title !== '') node.title = info.updated.title;
+    const node = element('span', 'twiggy-meta-updated twiggy-col-updated', undefined, doc);
+    if (info.updated.author) {
+      const author = element('span', 'twiggy-meta-author', info.updated.author, doc);
+      author.title = COPY.updatedBy(info.updated.author);
+      node.append(author, ' ');
+    }
+    const date = element('time', 'twiggy-meta-date', info.updated.text, doc);
+    if (info.updated.title !== '') date.title = info.updated.title;
+    node.append(date);
     parts.push(node);
   }
+
   if (info.checks) {
-    const node = element('span', 'twiggy-meta-checks', undefined, doc);
-    if (info.checks.state !== '') {
-      const dot = element('span', 'twiggy-meta-dot', undefined, doc);
-      dot.setAttribute('aria-hidden', 'true');
-      dot.dataset.state = info.checks.state;
-      node.append(dot);
+    const node = element('span', 'twiggy-meta-checks twiggy-col-checks', undefined, doc);
+    const kind = CHECK_ICONS[info.checks.state];
+    if (kind !== undefined) {
+      const state = element('span', 'twiggy-meta-dot', undefined, doc);
+      state.dataset.state = info.checks.state;
+      state.append(icon(kind, doc));
+      node.append(state);
     }
-    node.append(info.checks.text);
+    node.append(element('span', 'twiggy-meta-value', info.checks.text, doc));
     if (info.checks.label !== '') {
       node.title = info.checks.label;
       node.setAttribute('aria-label', info.checks.label);
     }
     parts.push(node);
   }
-  if (info.divergence) {
-    const { ahead, behind, label } = info.divergence;
-    const node = element(
-      'span',
-      'twiggy-meta-divergence',
-      `${COPY.aheadCount(ahead)} ${COPY.behindCount(behind)}`,
-      doc,
-    );
-    // The same sentence GitHub gives its chart, so the numbers never stand alone.
-    node.setAttribute('role', 'img');
-    node.setAttribute('aria-label', label);
-    node.title = label;
+
+  if (info.isDefault === true || info.divergence) {
+    // GitHub's "Behind Ahead" column holds the Default badge on the default branch, and the two
+    // counts on every other one.
+    const node = element('span', 'twiggy-meta-divergence twiggy-col-divergence', undefined, doc);
+    if (info.isDefault === true) node.append(element('span', 'twiggy-badge', COPY.defaultBadge, doc));
+    if (info.divergence) {
+      const { ahead, behind, label } = info.divergence;
+      // Behind then ahead, the order GitHub's own header and chart read.
+      const counts = element(
+        'span',
+        'twiggy-meta-value',
+        `${COPY.behindCount(behind)} ${COPY.aheadCount(ahead)}`,
+        doc,
+      );
+      // The same sentence GitHub gives its chart, so the numbers never stand alone.
+      counts.setAttribute('role', 'img');
+      counts.setAttribute('aria-label', label);
+      counts.title = label;
+      node.append(counts);
+    }
     parts.push(node);
   }
+
   if (info.pullRequest) {
     const link = doc.createElement('a');
-    link.className = 'twiggy-meta-pr';
+    link.className = 'twiggy-meta-pr twiggy-col-pr';
     link.href = info.pullRequest.href;
-    link.textContent = info.pullRequest.text;
+    link.append(icon(PULL_ICONS[info.pullRequest.state] ?? 'pullRequest', doc));
+    link.append(element('span', 'twiggy-meta-value', info.pullRequest.text, doc));
     if (info.pullRequest.state !== '') link.dataset.state = info.pullRequest.state;
     if (info.pullRequest.label !== '') link.setAttribute('aria-label', info.pullRequest.label);
     parts.push(link);
   }
+
   if (parts.length === 0) return null;
   const wrapper = element('span', 'twiggy-meta', undefined, doc);
   wrapper.append(...parts);
   return wrapper;
+}
+
+// The column labels GitHub's table shows, once per section. Decorative: the tree's own labels
+// carry the data, and the header is never a second list or a tab stop (REQ-TR-3, REQ-TA-1).
+function columnHeader(doc: Document): HTMLElement {
+  const head = element('div', 'twiggy-head', undefined, doc);
+  head.setAttribute('aria-hidden', 'true');
+  const cells: [string, string | undefined][] = [
+    ['twiggy-col-name', COPY.columnBranch],
+    ['twiggy-col-updated', COPY.columnUpdated],
+    ['twiggy-col-checks', COPY.columnChecks],
+    ['twiggy-col-divergence', COPY.columnDivergence],
+    ['twiggy-col-pr', COPY.columnPullRequest],
+    ['twiggy-col-actions', undefined],
+  ];
+  for (const [column, text] of cells) {
+    head.append(element('span', `twiggy-head-cell ${column}`, text, doc));
+  }
+  return head;
 }
 
 const rowsOf = (root: Element): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(ROW_SELECTOR)];
@@ -412,8 +478,11 @@ function tree(section: TreeSection, context: Context): HTMLElement {
     section.section === null ? null : element('div', 'twiggy-section-heading', section.section, doc);
   if (heading) {
     heading.id = `twiggy-section-${section.section?.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') ?? ''}`;
+    // GitHub's own headings sit above their tables, not as a tinted row inside them.
     wrapper.append(heading);
   }
+  const box = element('div', 'twiggy-list', undefined, doc);
+  box.append(columnHeader(doc));
   // REQ-TR-10: each native section is its own tree with its own counts, never merged.
   const list = element('div', undefined, undefined, doc);
   list.setAttribute('role', 'tree');
@@ -436,7 +505,8 @@ function tree(section: TreeSection, context: Context): HTMLElement {
 
   // Each tree owns its own collapse landing, so a sectioned page never consults another section.
   list.addEventListener('keydown', (event) => onKey(event, list, section, local));
-  wrapper.append(list);
+  box.append(list);
+  wrapper.append(box);
   return wrapper;
 }
 

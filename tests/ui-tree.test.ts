@@ -213,7 +213,7 @@ describe('branch rows', () => {
     const branch = rows(tree(render(sections(names), expanded(names))))[2]!;
     expect(lineOf(branch).classList.contains('twiggy-branch-row')).toBe(true);
     expect(lineOf(branch).style.getPropertyValue('--twiggy-level')).toBe('3');
-    const reserved = branch.querySelector(':scope > .twiggy-row > .twiggy-disclosure')!;
+    const reserved = branch.querySelector(':scope > .twiggy-row > .twiggy-cell-name > .twiggy-disclosure')!;
     expect(reserved).not.toBeNull();
     expect(reserved.tagName).not.toBe('BUTTON');
     expect(branch.querySelector('.twiggy-icon')).not.toBeNull();
@@ -278,10 +278,9 @@ describe('branch rows', () => {
       ),
     );
     const [main, other] = found;
-    expect([...main!.querySelectorAll('.twiggy-badge')].map((badge) => badge.textContent)).toEqual([
-      COPY.defaultBadge,
-      COPY.protectedBadge,
-    ]);
+    // Protection is a property of the name; the Default badge sits in GitHub's Behind/Ahead column.
+    expect(main!.querySelector('.twiggy-cell-name .twiggy-badge')?.textContent).toBe(COPY.protectedBadge);
+    expect(main!.querySelector('.twiggy-meta-divergence .twiggy-badge')?.textContent).toBe(COPY.defaultBadge);
     expect(other!.querySelector('.twiggy-badge')).toBeNull();
     // The badges reach assistive technology through the row's name.
     expect(main!.getAttribute('aria-label')).toContain(COPY.defaultBadge);
@@ -323,16 +322,18 @@ describe('branch rows', () => {
     const author = row.querySelector('.twiggy-meta-author');
     expect(author?.textContent).toBe('vritant24');
     expect(author?.getAttribute('title')).toBe('Updated by vritant24');
-    expect(row.querySelector('.twiggy-meta-updated')?.textContent).toBe('Nov 20, 2026');
-    expect(row.querySelector('.twiggy-meta-updated')?.getAttribute('title')).toBe('Nov 20, 2026, 8:51 PM UTC');
+    expect(row.querySelector('.twiggy-meta-date')?.textContent).toBe('Nov 20, 2026');
+    expect(row.querySelector('.twiggy-meta-date')?.getAttribute('title')).toBe('Nov 20, 2026, 8:51 PM UTC');
     expect(row.querySelector('.twiggy-meta-checks')?.textContent).toBe('2 / 3');
     expect(row.querySelector('.twiggy-meta-checks')?.getAttribute('aria-label')).toBe('Status checks: pending');
     const dot = row.querySelector<HTMLElement>('.twiggy-meta-dot');
     expect(dot?.dataset.state).toBe('pending');
-    expect(dot?.getAttribute('aria-hidden')).toBe('true');
-    const divergence = row.querySelector('.twiggy-meta-divergence');
-    expect(divergence?.textContent).toBe('↑2 ↓13');
-    expect(divergence?.getAttribute('aria-label')).toBe('Ahead and behind counts: 2 ahead, 13 behind');
+    // The icon is decorative; the state it carries is already in the check label and the row name.
+    expect(dot?.querySelector('.twiggy-icon')?.getAttribute('aria-hidden')).toBe('true');
+    // Behind then ahead, the order GitHub's own header reads.
+    const counts = row.querySelector('.twiggy-meta-divergence .twiggy-meta-value');
+    expect(counts?.textContent).toBe('↓13 ↑2');
+    expect(counts?.getAttribute('aria-label')).toBe('Ahead and behind counts: 2 ahead, 13 behind');
     const pr = row.querySelector<HTMLAnchorElement>('.twiggy-meta-pr');
     expect(pr?.textContent).toBe('#349548');
     expect(pr?.getAttribute('href')).toBe('https://github.com/o/r/pull/349548');
@@ -480,6 +481,35 @@ describe('native result sections', () => {
     expect(rows(found[1]!).map((row) => nameOf(row).split(' ')[0])).toEqual(['feature/', 'dev']);
     expect(rows(found[0]!)[0]!.querySelector('.twiggy-count')!.textContent).toBe('1');
     expect(rows(found[1]!)[0]!.querySelector('.twiggy-count')!.textContent).toBe('1');
+  });
+
+  // @req REQ-TR-16
+  it('labels the native columns once per section, above the rows', () => {
+    const el = render(
+      [
+        { section: 'Stale', rows: [{ name: 'feature/a', section: 'Stale' }] },
+        { section: 'Your branches', rows: [{ name: 'b', section: 'Your branches' }] },
+      ],
+      createExpansion(),
+    );
+    const heads = [...el.querySelectorAll<HTMLElement>('.twiggy-head')];
+    expect(heads).toHaveLength(2);
+    expect(heads[0]!.getAttribute('aria-hidden')).toBe('true');
+    expect([...heads[0]!.querySelectorAll('.twiggy-head-cell')].map((cell) => cell.textContent)).toEqual([
+      COPY.columnBranch,
+      COPY.columnUpdated,
+      COPY.columnChecks,
+      COPY.columnDivergence,
+      COPY.columnPullRequest,
+      '',
+    ]);
+    // Decorative only: outside the tree, no tab stop, no second list.
+    expect(heads[0]!.closest('[role="tree"]')).toBeNull();
+    expect(heads[0]!.querySelectorAll('[tabindex]')).toHaveLength(0);
+    // It sits directly above its own tree, inside the list box.
+    const firstTree = trees(el)[0]!;
+    expect(heads[0]!.nextElementSibling).toBe(firstTree);
+    expect(heads[0]!.parentElement?.className).toBe('twiggy-list');
   });
 
   // @req REQ-TR-10

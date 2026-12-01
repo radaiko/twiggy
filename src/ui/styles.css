@@ -30,6 +30,13 @@
   --twiggy-space-3: 12px;
   --twiggy-space-4: 16px;
   --twiggy-space-6: 24px;
+  /* GitHub's branches table columns, shared by the header and every row so they line up. */
+  --twiggy-col-updated: 150px;
+  --twiggy-col-checks: 108px;
+  --twiggy-col-divergence: 112px;
+  --twiggy-col-pr: 104px;
+  --twiggy-tracks: minmax(160px, 1fr) var(--twiggy-col-updated) var(--twiggy-col-checks)
+    var(--twiggy-col-divergence) var(--twiggy-col-pr) var(--twiggy-target);
 
   box-sizing: border-box;
   min-width: 0;
@@ -57,7 +64,8 @@
   outline-offset: 2px;
 }
 
-/* TreeToolbar: switch and scope on the left, the two buttons on the right. */
+/* TreeToolbar: switch and scope on the left, the two buttons on the right. It sits on the page
+ * surface like GitHub's own table toolbar: no border, no tint, no card. */
 
 .twiggy-toolbar {
   display: flex;
@@ -66,10 +74,7 @@
   gap: var(--twiggy-space-2);
   min-height: var(--twiggy-row-height);
   margin-block: var(--twiggy-space-2) 0;
-  padding-inline: var(--twiggy-space-3);
-  border: 1px solid var(--twiggy-border);
-  border-radius: var(--twiggy-radius);
-  background-color: var(--twiggy-surface-muted);
+  padding-inline: 0;
 }
 
 .twiggy-switch {
@@ -139,7 +144,7 @@
 }
 
 .twiggy-toolbar-button:hover {
-  background-color: var(--twiggy-canvas);
+  background-color: var(--bgColor-neutral-muted, #afb8c133);
   text-decoration: underline;
 }
 
@@ -257,7 +262,8 @@
   line-height: 18px;
 }
 
-/* BranchTree: the tree alone may scroll horizontally. */
+/* BranchTree: the tree alone may scroll horizontally, and it is the container that decides
+ * whether the results pane is wide enough to carry GitHub's columns. */
 
 .twiggy-tree {
   position: relative;
@@ -266,20 +272,48 @@
   max-width: 100%;
   min-width: 0;
   margin-block: var(--twiggy-space-2);
-  border: 1px solid var(--twiggy-border);
-  border-radius: var(--twiggy-radius);
-  background-color: var(--twiggy-canvas);
+  container-type: inline-size;
+  container-name: twiggy-tree;
 }
 
 .twiggy-section {
   min-width: 0;
 }
 
+.twiggy-section + .twiggy-section {
+  margin-block-start: var(--twiggy-space-4);
+}
+
+/* GitHub's section headings sit above their tables as prose, not as a row inside the box. */
 .twiggy-section-heading {
-  padding: var(--twiggy-space-2) var(--twiggy-space-3);
-  border-block-end: 1px solid var(--twiggy-muted-border);
-  background-color: var(--twiggy-surface-muted);
+  padding-block: 0 var(--twiggy-space-2);
+  font-size: 16px;
+  line-height: 24px;
   font-weight: 600;
+}
+
+/* The bordered surface now belongs to the list, under its heading, as GitHub's table does. */
+.twiggy-list {
+  border: 1px solid var(--twiggy-border);
+  border-radius: var(--twiggy-radius);
+  background-color: var(--twiggy-canvas);
+}
+
+/* The column header exists only where the columns do; the container query below shows it. */
+.twiggy-head {
+  display: none;
+}
+
+.twiggy-head-cell {
+  min-width: 0;
+  padding-block: var(--twiggy-space-2);
+  overflow: hidden;
+  color: var(--twiggy-muted-ink);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* FolderRow and BranchRow */
@@ -291,9 +325,19 @@
   width: 100%;
   min-width: 0;
   min-height: var(--twiggy-row-height);
-  padding-inline-end: 0;
-  padding-inline-start: calc(var(--twiggy-space-3) + (var(--twiggy-level, 1) - 1) * var(--twiggy-indent));
+  padding-inline: 0;
   border-block-end: 1px solid var(--twiggy-muted-border);
+}
+
+/* The indent is a property of the name, never of the metadata columns (REQ-TR-3). */
+.twiggy-cell-name {
+  display: flex;
+  align-items: center;
+  gap: var(--twiggy-space-2);
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--twiggy-row-height);
+  padding-inline-start: calc(var(--twiggy-space-3) + (var(--twiggy-level, 1) - 1) * var(--twiggy-indent));
 }
 
 .twiggy-row:last-of-type {
@@ -330,7 +374,7 @@
 }
 
 .twiggy-disclosure:hover {
-  background-color: var(--twiggy-canvas);
+  background-color: var(--bgColor-neutral-muted, #afb8c133);
   color: var(--twiggy-ink);
 }
 
@@ -397,7 +441,9 @@ span.twiggy-disclosure {
   line-height: 18px;
 }
 
-/* GitHub's own row metadata (updated, checks, pull request), kept beside the name. */
+/* GitHub's own row metadata: updated, check status, behind/ahead and pull request. In a wide
+ * results pane each part sits in its own column (see the container query below); in a narrow one
+ * they form one inline group after the name, as before. */
 .twiggy-meta {
   display: inline-flex;
   align-items: center;
@@ -412,19 +458,30 @@ span.twiggy-disclosure {
   white-space: nowrap;
 }
 
-.twiggy-meta-updated,
-.twiggy-meta-checks,
-.twiggy-meta-author {
+.twiggy-meta-updated {
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: var(--twiggy-space-1);
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* A long login gives way before the date, the counts or the pull request do. */
+.twiggy-meta-author,
+.twiggy-meta-date {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Who updated the branch last, as GitHub's "Updated" column shows it. */
 .twiggy-meta-author {
   flex: 0 1 auto;
+  min-width: 0;
 }
 
-/* The check-status state GitHub conveys with an icon: pending, success or failure. */
+.twiggy-meta-date {
+  flex: none;
+}
+
 .twiggy-meta-checks {
   display: inline-flex;
   flex: none;
@@ -432,50 +489,79 @@ span.twiggy-disclosure {
   gap: var(--twiggy-space-1);
 }
 
+/* The state GitHub conveys with an icon: a dot, a check or a cross, by state. */
 .twiggy-meta-dot {
+  display: inline-flex;
   flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--fgColor-attention, #9a6700);
+  color: var(--fgColor-attention, #9a6700);
+}
+
+.twiggy-meta-dot .twiggy-icon {
+  width: 12px;
+  height: 12px;
+  color: inherit;
 }
 
 .twiggy-meta-dot[data-state="success"] {
-  background-color: var(--twiggy-success);
-}
-
-.twiggy-meta-dot[data-state="failure"] {
-  background-color: var(--twiggy-danger);
-}
-
-/* GitHub's "Behind Ahead" column, in the order its own label reads: ahead, then behind. */
-.twiggy-meta-divergence {
-  flex: none;
-}
-
-.twiggy-meta-pr {
-  flex: none;
-  color: var(--twiggy-accent);
-  text-decoration: none;
-}
-
-.twiggy-meta-pr[data-state="open"] {
   color: var(--twiggy-success);
 }
 
-.twiggy-meta-pr[data-state="draft"] {
+.twiggy-meta-dot[data-state="failure"] {
+  color: var(--twiggy-danger);
+}
+
+/* GitHub's "Behind Ahead" column, where the Default badge also belongs. */
+.twiggy-meta-divergence {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--twiggy-space-2);
+}
+
+.twiggy-meta-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The pull request is a Label: a pill with the state's own Octicon, so the state reads without
+ * its colour, and the number in ordinary ink. */
+.twiggy-meta-pr {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--twiggy-space-1);
+  padding-inline: var(--twiggy-space-2);
+  border: 1px solid var(--twiggy-border);
+  border-radius: 2em;
+  color: var(--twiggy-ink);
+  line-height: 16px;
+  text-decoration: none;
+}
+
+.twiggy-meta-pr .twiggy-icon {
+  width: 12px;
+  height: 12px;
+  color: var(--twiggy-accent);
+}
+
+.twiggy-meta-pr[data-state="open"] .twiggy-icon {
+  color: var(--twiggy-success);
+}
+
+.twiggy-meta-pr[data-state="draft"] .twiggy-icon {
   color: var(--twiggy-muted-ink);
 }
 
-.twiggy-meta-pr[data-state="merged"] {
+.twiggy-meta-pr[data-state="merged"] .twiggy-icon {
   color: var(--fgColor-done, #8250df);
 }
 
-.twiggy-meta-pr[data-state="closed"] {
+.twiggy-meta-pr[data-state="closed"] .twiggy-icon {
   color: var(--twiggy-danger);
 }
 
 .twiggy-meta-pr:hover {
+  border-color: var(--borderColor-neutral-muted, #afb8c1);
   text-decoration: underline;
 }
 
@@ -502,10 +588,10 @@ span.twiggy-disclosure {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  min-height: 32px;
+  width: var(--twiggy-target);
+  min-width: var(--twiggy-target);
+  height: var(--twiggy-target);
+  min-height: var(--twiggy-target);
   padding: 0;
   border: 0;
   border-radius: var(--twiggy-radius);
@@ -515,7 +601,7 @@ span.twiggy-disclosure {
 }
 
 .twiggy-actions-button:hover {
-  background-color: var(--twiggy-canvas);
+  background-color: var(--bgColor-neutral-muted, #afb8c133);
   color: var(--twiggy-ink);
 }
 
@@ -576,6 +662,71 @@ span.twiggy-disclosure {
   height: 1px;
   margin-block: var(--twiggy-space-1);
   background-color: var(--twiggy-muted-border);
+}
+
+/* A results pane wide enough for GitHub's table: one header row, and rows whose metadata lands in
+ * the same tracks. The query measures the pane, not the viewport, because GitHub and Enterprise
+ * hosts need not give Twiggy the same width. */
+@container twiggy-tree (min-width: 900px) {
+  .twiggy-head,
+  .twiggy-row {
+    display: grid;
+    grid-template-columns: var(--twiggy-tracks);
+    align-items: center;
+    column-gap: var(--twiggy-space-3);
+  }
+
+  .twiggy-head {
+    border-block-end: 1px solid var(--twiggy-muted-border);
+  }
+
+  /* GitHub's header starts where the branch names start, at the box edge plus its padding. */
+  .twiggy-head .twiggy-col-name {
+    padding-inline-start: var(--twiggy-space-3);
+  }
+
+  /* The wrapper disappears, so its parts are placed in their own columns. */
+  .twiggy-meta {
+    display: contents;
+  }
+
+  .twiggy-cell-name {
+    min-width: 0;
+  }
+
+  .twiggy-col-name {
+    grid-column: 1;
+  }
+
+  .twiggy-col-updated {
+    grid-column: 2;
+  }
+
+  .twiggy-col-checks {
+    grid-column: 3;
+  }
+
+  .twiggy-col-divergence {
+    grid-column: 4;
+  }
+
+  .twiggy-col-pr {
+    grid-column: 5;
+  }
+
+  .twiggy-col-actions {
+    grid-column: 6;
+  }
+
+  /* A folder owns the name columns and nothing else; a folder that is also a branch keeps its
+   * actions cell, which the grid places in the last column. */
+  .twiggy-folder-row .twiggy-cell-name {
+    grid-column: 1 / 6;
+  }
+
+  .twiggy-actions-cell {
+    margin-inline-start: 0;
+  }
 }
 
 @media (max-width: 700px) {
