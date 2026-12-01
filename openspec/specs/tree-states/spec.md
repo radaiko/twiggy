@@ -54,7 +54,7 @@ With the switch off, the native list SHALL NOT be presented as verified complete
 - **WHEN** the switch is off
 - **THEN** no scope or count text is shown
 
-### Requirement: REQ-TS-5 The branches overview stays native
+### Requirement: REQ-TS-5 The branches overview is a preview tree
 On `/<owner>/<repo>/branches`, Twiggy SHALL treat the page as a branches route. With the
 switch off it SHALL leave the native document unchanged. With the switch on it SHALL draw
 a preview tree of the rows GitHub renders, grouped by GitHub's section titles, marked

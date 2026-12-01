@@ -12,7 +12,7 @@ The extension SHALL inject its content script on `https://github.com/*` from ins
 - **WHEN** both built manifests are read
 - **THEN** exactly one content script has `matches` `["https://github.com/*"]` and a `js` file that exists in the build output
 
-### Requirement: REQ-HA-2 A GHE host is accepted only as a plain https host
+### Requirement: REQ-HA-2 A GHE host is accepted as an https host
 `normalizeHost(input)` SHALL turn a user-typed host into the match pattern
 `https://<hostname>/*`, lower-cased with path, query, credentials and whitespace dropped,
 and a port SHALL be accepted and dropped from the pattern. A single-label hostname SHALL
