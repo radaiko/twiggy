@@ -26,6 +26,7 @@ import { collapseAll, createExpansion, expandAll } from '../lib/tree-view-model'
 import { renderCollecting, renderEmpty, renderHandoffStale, renderPartial, renderUnsupported } from './status';
 import { renderToolbar } from './toolbar';
 import { focusAfterRecollect, renderTree } from './tree';
+import type { BranchInfo } from './tree';
 
 export type MountRuntime = {
   // Following a native compare link is GitHub's own navigation, handed to the page.
@@ -46,6 +47,9 @@ export type Mounted = {
 
 // How long a replacement of GitHub's results node is given to settle before the page is re-read.
 const SETTLE_MS = 50;
+// GitHub paints row cells after Twiggy has drawn (hydration, a check finishing, a re-render). One
+// debounced redraw keeps the metadata columns from staying empty.
+const REGION_REDRAW_MS = 250;
 // GitHub's Turbo frame can finish after document_idle; look for the results region for about
 // five seconds (100 × 50 ms) instead of leaving the page unmounted until the next navigation.
 const LAYOUT_ATTEMPTS = 100;
@@ -93,6 +97,10 @@ export function mount(doc: Document, win: Window, runtime: MountRuntime = {}): M
   // GitHub can replace its content area without a navigation event Twiggy can rely on. When the
   // UI this mount inserted is detached, read the page again and put it back.
   let pageObserver: MutationObserver | null = null;
+  // The results node Twiggy currently watches for late-painted cells, and the pending redraw.
+  let regionObserver: MutationObserver | null = null;
+  let watchedRegion: Element | null = null;
+  let regionTimer: ReturnType<typeof later> | null = null;
   // The address this collection started from, so returning to GitHub's list can go back to it.
   let start: { href: string; search: string; advanced: boolean } | null = null;
   // The page GitHub's pager actually put on screen; the address may already be restored to page 1.
@@ -124,7 +132,30 @@ export function mount(doc: Document, win: Window, runtime: MountRuntime = {}): M
     }
     region = found.region;
     toolbarAnchor = found.toolbarAnchor;
+    watchRegion(region);
     return { region: found.region, anchor: found.toolbarAnchor };
+  }
+
+  // The tree draws a snapshot of GitHub's cells. When the results region changes underneath it,
+  // one debounced redraw lets cells that arrived late reach the tree. The tree cannot be inside
+  // the region, so this never feeds itself.
+  function watchRegion(node: Element | null): void {
+    if (node === watchedRegion) return;
+    regionObserver?.disconnect();
+    regionObserver = null;
+    watchedRegion = node;
+    if (node === null || typeof MutationObserver === 'undefined') return;
+    regionObserver = new MutationObserver(() => {
+      if (disposed || regionTimer !== null) return;
+      if (tree === null || !tree.isConnected) return;
+      regionTimer = later(() => {
+        regionTimer = null;
+        if (disposed || tree === null || !tree.isConnected) return;
+        drawn = '';
+        render();
+      }, REGION_REDRAW_MS);
+    });
+    regionObserver.observe(node, { childList: true, subtree: true });
   }
 
   // REQ-BC-4: a pager on a page proves the view pages; the first-page distinction comes from the
@@ -389,6 +420,28 @@ export function mount(doc: Document, win: Window, runtime: MountRuntime = {}): M
 
   const signature = () =>
     `${view}\u0000${state.scope?.key ?? ''}\u0000${state.rows.length}\u0000${state.outcome?.reason ?? ''}`;
+
+  // What the tree would print for each collected row. Part of the draw key: a cell GitHub painted
+  // after the first draw must reach the tree, not stay a stale snapshot.
+  function metadataKey(info: Readonly<Record<string, BranchInfo>>): string {
+    return state.rows
+      .map(({ name }) => {
+        const row = info[name];
+        if (row === undefined) return '';
+        return [
+          row.updated?.author ?? '',
+          row.updated?.text ?? '',
+          row.checks?.text ?? '',
+          row.checks?.state ?? '',
+          row.divergence?.label ?? '',
+          row.pullRequest?.text ?? '',
+          row.isDefault === true ? 'd' : '',
+          row.isProtected === true ? 'p' : '',
+        ].join(':');
+      })
+      .join('|');
+  }
+
   let drawn = '';
 
   function render(): void {
@@ -429,12 +482,14 @@ export function mount(doc: Document, win: Window, runtime: MountRuntime = {}): M
     const showTree = (view === 'tree-complete' || view === 'tree-partial') && state.rows.length > 0;
     if (showTree) {
       if (tree !== null && !tree.isConnected) tree = null;
-      if (tree === null || drawn !== signature()) {
+      const info = Object.fromEntries(readRows(doc).map((row) => [row.name, row]));
+      const key = `${signature()}\u0000${metadataKey(info)}`;
+      if (tree === null || drawn !== key) {
         tree?.remove();
         tree = scoped(renderTree(sections(state.rows), expansion, {
           scope: state.scope?.key ?? '',
           incomplete: view !== 'tree-complete',
-          info: Object.fromEntries(readRows(doc).map((row) => [row.name, row])),
+          info,
           doc,
           // REQ-BA-4: the branch's own native destination, never one built here.
           onOpen: (fullPath) => {
@@ -447,7 +502,7 @@ export function mount(doc: Document, win: Window, runtime: MountRuntime = {}): M
           },
         }));
         (IN_PLACE.has(view) ? inside : current.anchor).before(tree);
-        drawn = signature();
+        drawn = key;
         // REQ-TA-5: a recollection that removed the active row hands focus to the toolbar or the
         // status, never the document body.
         focusAfterRecollect(tree, doc.body, { doc });
@@ -510,6 +565,7 @@ export function mount(doc: Document, win: Window, runtime: MountRuntime = {}): M
     const found = recognizeLayout(doc);
     region = found.ok ? found.region : null;
     toolbarAnchor = found.ok ? found.toolbarAnchor : null;
+    watchRegion(region);
     state = reduce(state, { type: 'layout', ok: found.ok });
     if (!branches) {
       stopCollector();
@@ -561,7 +617,8 @@ export function mount(doc: Document, win: Window, runtime: MountRuntime = {}): M
       if (disposed) return;
       const toolbarGone = toolbar !== null && !toolbar.isConnected;
       const treeGone = tree !== null && !tree.isConnected;
-      if (!toolbarGone && !treeGone) return;
+      const regionGone = region !== null && !region.isConnected;
+      if (!toolbarGone && !treeGone && !regionGone) return;
       removeUi();
       recheck();
     });
@@ -575,6 +632,12 @@ export function mount(doc: Document, win: Window, runtime: MountRuntime = {}): M
       disposed = true;
       pageObserver?.disconnect();
       pageObserver = null;
+      regionObserver?.disconnect();
+      regionObserver = null;
+      if (regionTimer !== null) {
+        globalThis.clearTimeout(regionTimer);
+        regionTimer = null;
+      }
       stopCollector();
       ports?.dispose();
       ports = null;

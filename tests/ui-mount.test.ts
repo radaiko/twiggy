@@ -613,6 +613,35 @@ describe('mount', () => {
   });
 
   // @req REQ-TR-3
+  // @req REQ-TR-16
+  it('fills the columns when GitHub paints the cells after the tree is drawn', async () => {
+    load('vscode-all-first.html');
+    // What the page looks like before its React pass: rows exist, their metadata cells do not.
+    for (const node of document.querySelectorAll(
+      'relative-time, [data-testid="checks-status-badge-button"], [role="img"][aria-label^="Ahead and behind counts"], a[data-hovercard-type="pull_request"]',
+    )) {
+      node.remove();
+    }
+    document.querySelector('nav[aria-label="Pagination"]')?.remove();
+    const { wired } = setup('/microsoft/vscode/branches/all', null, true);
+    await settled();
+
+    expect(wired.view()).toBe('tree-complete');
+    // The tree is drawn from a page with no metadata yet.
+    expect(document.querySelector('.twiggy-meta-date')).toBeNull();
+
+    // GitHub then paints the same rows in place, as its React pass does.
+    const page = new DOMParser().parseFromString(source('vscode-all-first.html'), 'text/html');
+    const incoming = page.querySelector<HTMLElement>(REGION);
+    if (!incoming) throw new Error('fixture has no results region');
+    fill(region(), incoming);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    // No toggle, no reload: the tree itself catches up.
+    expect(document.querySelector('.twiggy-meta-date')?.textContent).toBe('Nov 20, 2026');
+    expect(document.querySelector('.twiggy-meta-pr')).not.toBeNull();
+  });
+
   // @req REQ-TR-14
   it('shows the row metadata GitHub shows, in the tree', async () => {
     load('vscode-all-first.html');
