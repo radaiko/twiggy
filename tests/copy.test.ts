@@ -47,8 +47,16 @@ describe('copy strings', () => {
       'stop-button': 'You stopped collection. More branches may be missing.',
       stalled: 'GitHub did not load more branches. Twiggy could not confirm this view is complete.',
       'page-budget': 'Twiggy stopped to keep GitHub responsive. Load more branches to continue.',
+      preview: 'GitHub shows only a preview here. Open the full list for a complete tree.',
     });
     expect(COPY.loadMore).toBe('Load more branches');
+  });
+
+  // @req REQ-BC-17
+  it('carries the preview title and action', () => {
+    expect(COPY.previewTitle(6)).toBe('Preview tree — at least 6 branches');
+    expect(COPY.previewTitle(1)).toBe('Preview tree — at least 1 branch');
+    expect(COPY.openFullList).toBe('Open the full list');
   });
 
   // @req REQ-BC-6

@@ -6,7 +6,7 @@ import type { Scope, ViewState } from '../lib/session';
 export type ToolbarState = {
   state: ViewState;
   rows: readonly CollectedRow[];
-  outcome: { status: 'idle' | 'collecting' | 'complete' | 'partial' } | null;
+  outcome: { status: 'idle' | 'collecting' | 'complete' | 'partial'; reason?: string } | null;
   scope: Scope | null;
   switchOn: boolean;
   /** REQ-TB-8: a later page cannot be treed; the switch is off and disabled. */
@@ -37,7 +37,9 @@ function announcement({ state, rows, outcome }: ToolbarState): string {
   if (state === 'tree-complete' && outcome?.status === 'complete') {
     return COPY.collectionComplete(rows.length);
   }
-  if (state === 'tree-partial' && outcome?.status === 'partial') return COPY.partialTitle(rows.length);
+  if (state === 'tree-partial' && outcome?.status === 'partial') {
+    return outcome.reason === 'preview' ? COPY.previewTitle(rows.length) : COPY.partialTitle(rows.length);
+  }
   return '';
 }
 

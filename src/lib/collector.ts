@@ -12,7 +12,7 @@ export const STALL_LIMIT = 3;
 // 40-request burst on a very large repository (REQ-BC-16).
 export const PAGE_BUDGET = 10;
 
-export type PartialReason = 'manual-scroll' | 'stop-button' | 'stalled' | 'page-budget';
+export type PartialReason = 'manual-scroll' | 'stop-button' | 'stalled' | 'page-budget' | 'preview';
 export type Proof = Exclude<Completion['kind'], 'unknown'>;
 
 export type CollectedRow = Pick<NativeRow, 'name' | 'section'>;

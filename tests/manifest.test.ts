@@ -14,6 +14,7 @@ type Manifest = {
   permissions?: string[];
   host_permissions?: string[];
   optional_host_permissions?: string[];
+  options_ui?: { page?: string; open_in_tab?: boolean };
   content_scripts?: { matches?: string[]; js?: string[]; css?: string[] }[];
 };
 
@@ -28,6 +29,20 @@ async function readManifest(build: string): Promise<Manifest> {
 }
 
 describe.each(builds)('%s', (build) => {
+  // @req REQ-EB-6
+  it('ships the options page and the files it loads', async () => {
+    const manifest = await readManifest(build);
+    const page = manifest.options_ui?.page;
+    expect(typeof page).toBe('string');
+    const html = await readBuildOutput(build, page ?? '');
+    const scripts = [...html.matchAll(/src="([^"]+\.js)"/g)].map((match) => match[1] ?? '');
+    const styles = [...html.matchAll(/href="([^"]+\.css)"/g)].map((match) => match[1] ?? '');
+    expect(scripts.length).toBeGreaterThan(0);
+    for (const file of [...scripts, ...styles]) {
+      expect(existsSync(join(build, file.replace(/^\//, '')))).toBe(true);
+    }
+  });
+
   // @req REQ-EB-2
   it('is MV3 with a background entry whose file exists', async () => {
     const manifest = await readManifest(build);
