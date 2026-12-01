@@ -11,6 +11,12 @@ export const COPY = {
   updatedBy: (login: string) => `Updated by ${login}`,
   aheadCount: (n: number) => `↑${n}`,
   behindCount: (n: number) => `↓${n}`,
+  // GitHub's own column labels, over the rows they describe (REQ-TR-16).
+  columnBranch: 'Branch',
+  columnUpdated: 'Updated',
+  columnChecks: 'Check status',
+  columnDivergence: 'Behind / Ahead',
+  columnPullRequest: 'Pull request',
   switchLabel: 'Tree view',
   switchDescription: "Group branch names into folders. Turn off to use GitHub's list.",
   unsupportedSwitchDescription: 'Reload after GitHub finishes loading, or use the native list.',

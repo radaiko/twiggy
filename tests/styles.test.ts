@@ -76,7 +76,7 @@ describe('stylesheet', () => {
     expect(decls('.twiggy-row').replace(/\s+/g, ' ')).toContain('min-height: var(--twiggy-row-height)');
     expect(css.replace(/\s+/g, ' ')).toContain('--twiggy-row-height: 44px');
     expect(css.replace(/\s+/g, ' ')).toContain('--twiggy-indent: 20px');
-    expect(decls('.twiggy-row').replace(/\s+/g, ' ')).toMatch(
+    expect(decls('.twiggy-cell-name').replace(/\s+/g, ' ')).toMatch(
       /padding-inline-start: calc\([^;]*var\(--twiggy-level, 1\) - 1\) \* var\(--twiggy-indent\)\)/,
     );
   });
@@ -117,6 +117,28 @@ describe('stylesheet', () => {
     expect(icon).toContain('width: var(--twiggy-icon-size)');
     expect(icon).toContain('height: var(--twiggy-icon-size)');
     expect(css.replace(/\s+/g, ' ')).toContain('--twiggy-icon-size: 16px');
+  });
+
+  // @req REQ-TR-16
+  it('gives the kebab a real 44 by 44 target, not just its cell', () => {
+    const button = decls('.twiggy-actions-button').replace(/\s+/g, ' ');
+    for (const property of ['min-width', 'min-height', 'width', 'height']) {
+      expect(button, property).toContain(`${property}: var(--twiggy-target)`);
+    }
+  });
+
+  // @req REQ-TR-16
+  it('shows native columns only in a results pane wide enough for them', () => {
+    expect(css.replace(/\s+/g, ' ')).toContain('container-type: inline-size');
+    expect(bare).toContain('@container twiggy-tree (min-width: 900px)');
+    // Compact by default: no header, metadata stays one inline group.
+    expect(decls('.twiggy-head').replace(/\s+/g, ' ')).toContain('display: none');
+    const wide = bare.slice(bare.indexOf('@container twiggy-tree (min-width: 900px)'));
+    expect(decls('.twiggy-head', wide).replace(/\s+/g, ' ')).toContain('display: grid');
+    expect(decls('.twiggy-meta', wide).replace(/\s+/g, ' ')).toContain('display: contents');
+    // Header and rows share one set of tracks.
+    expect(decls('.twiggy-head-cell').replace(/\s+/g, '')).toContain('padding-block');
+    expect(css.replace(/\s+/g, ' ')).toContain('--twiggy-tracks: minmax(160px, 1fr)');
   });
 
   // @req REQ-TA-7

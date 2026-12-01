@@ -621,8 +621,8 @@ describe('mount', () => {
     await settled();
 
     expect(wired.view()).toBe('tree-complete');
-    const updated = [...document.querySelectorAll('.twiggy-meta-updated')].map((node) => node.textContent);
-    expect(updated[0]).toBe('Nov 20, 2026');
+    const dates = [...document.querySelectorAll('.twiggy-meta-date')].map((node) => node.textContent);
+    expect(dates[0]).toBe('Nov 20, 2026');
     expect(document.querySelector('.twiggy-meta-author')?.textContent).toBe('github-merge-queue');
     expect(document.querySelector('.twiggy-meta-pr')?.getAttribute('href')).toContain('/pull/');
     const checks = document.querySelector('.twiggy-meta-checks');
@@ -631,9 +631,11 @@ describe('mount', () => {
     expect(states.length).toBeGreaterThan(0);
     for (const state of states) expect(['pending', 'success', 'failure']).toContain(state);
     // The default branch has no behind/ahead chart; a branch that does shows both counts.
-    const divergence = [...document.querySelectorAll('.twiggy-meta-divergence')];
+    const divergence = [...document.querySelectorAll('.twiggy-meta-divergence .twiggy-meta-value')];
     expect(divergence.length).toBeGreaterThan(0);
     expect(divergence[0]?.getAttribute('aria-label')).toMatch(/^Ahead and behind counts: \d+ ahead, \d+ behind$/);
+    // The default branch's cell holds the Default badge where GitHub puts it, not a chart.
+    expect(document.querySelector('.twiggy-meta-divergence .twiggy-badge')?.textContent).toBe(COPY.defaultBadge);
   });
 
   // @req REQ-TB-4
