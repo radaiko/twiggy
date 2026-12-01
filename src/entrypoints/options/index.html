@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Twiggy — GitHub Enterprise hosts</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <h1 id="heading"></h1>
+      <p id="intro" class="intro"></p>
+
+      <form id="add" class="add">
+        <label for="host" id="host-label"></label>
+        <input id="host" name="host" autocomplete="off" spellcheck="false" />
+        <button type="submit" id="add-button"></button>
+      </form>
+      <p id="message" class="message" role="status"></p>
+
+      <section id="broad" class="broad" hidden>
+        <p id="broad-text"></p>
+        <button type="button" id="broad-remove"></button>
+      </section>
+
+      <p id="empty" class="empty" hidden></p>
+      <ul id="hosts" class="hosts"></ul>
+
+      <button type="button" id="reload" class="reload" hidden></button>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

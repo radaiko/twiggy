@@ -1,6 +1,6 @@
 export type HostResult =
   | { ok: true; pattern: string }
-  | { ok: false; reason: 'empty' | 'wildcard' | 'insecure' | 'port' | 'no-dot' | 'builtin' | 'invalid' };
+  | { ok: false; reason: 'empty' | 'wildcard' | 'insecure' | 'builtin' | 'invalid' };
 
 const BUILTIN = new Set(['github.com', 'www.github.com']);
 
@@ -17,11 +17,12 @@ export function normalizeHost(input: string): HostResult {
   }
 
   if (url.protocol !== 'https:') return { ok: false, reason: 'insecure' };
-  if (url.port !== '') return { ok: false, reason: 'port' };
+  // A match pattern carries no credentials; accepting them would hide a typo.
+  if (url.username !== '' || url.password !== '') return { ok: false, reason: 'invalid' };
 
+  // Match patterns carry no port: the pattern covers every port on that host.
   const host = url.hostname.toLowerCase();
   if (BUILTIN.has(host)) return { ok: false, reason: 'builtin' };
-  if (!host.includes('.')) return { ok: false, reason: 'no-dot' };
   if (!/^[a-z0-9.-]+$/.test(host) || host.startsWith('.') || host.endsWith('.') || host.includes('..')) {
     return { ok: false, reason: 'invalid' };
   }

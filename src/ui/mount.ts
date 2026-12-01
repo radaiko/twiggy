@@ -167,7 +167,10 @@ export function mount(doc: Document, win: Window, runtime: MountRuntime = {}): M
     nativePage = readPage(where());
     if (state.route !== 'branches' || !state.switchOn || state.layout !== 'ok') return;
     // REQ-BC-14: a tail can never prove the whole scope. The toolbar explains the disabled switch.
-    if (laterPage() || state.scope?.view === VIEW_LABELS.overview) return;
+    if (laterPage()) return;
+    // REQ-BC-17: the overview previews a few rows per section and has no pager. Reading them
+    // once is the whole truth; the partial outcome keeps it from ever reading as complete.
+    if (state.scope?.view === VIEW_LABELS.overview) return startPreview();
     const current = page();
     if (current === null || ports === null || state.scope === null) return;
     const address = where();
@@ -228,6 +231,16 @@ export function mount(doc: Document, win: Window, runtime: MountRuntime = {}): M
     collector = null;
     anchor = null;
     collected = false;
+  }
+
+  // REQ-BC-17: the overview is read once, with no collector, no step and no address change.
+  function startPreview(): void {
+    const rows = readRows(doc).map(({ name, section }) => ({ name, section }));
+    state = reduce(state, {
+      type: 'collector',
+      collector: { status: 'partial', reason: 'preview', rows },
+    });
+    render();
   }
 
   function sections(rows: readonly CollectedRow[]) {
@@ -357,6 +370,12 @@ export function mount(doc: Document, win: Window, runtime: MountRuntime = {}): M
     },
     onShowList: () => {
       showNativeList();
+    },
+    // REQ-BC-17: the preview's first action names the page a complete tree can be proved on.
+    onOpenFullList: () => {
+      const { pathname, search } = where();
+      const href = `${pathname.replace(/\/branches\/?$/, '/branches/all')}${search}`;
+      (runtime.navigate ?? ((target: string) => (win.location.href = target)))(href);
     },
   });
 
@@ -514,14 +533,6 @@ export function mount(doc: Document, win: Window, runtime: MountRuntime = {}): M
     ports?.dispose();
     ports = null;
     const scope = readScope(doc, { pathname, search });
-    // REQ-TS-5: the overview is a preview with sections and "View more branches"; treeing it
-    // would present a section as a complete scope or as a partial collection. Leave it native.
-    if (scope.view === 'overview') {
-      stopCollector();
-      view = 'off';
-      removeUi();
-      return;
-    }
     settleMisses = 0;
     ports = createScrollPorts(doc, win, found.region);
     // REQ-BC-8: a scope change cancels the old collection and discards its rows.

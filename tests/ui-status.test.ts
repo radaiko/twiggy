@@ -204,3 +204,25 @@ describe('stale handoff', () => {
     expect(shown).toBe(1);
   });
 });
+
+describe('preview strip', () => {
+  // @req REQ-BC-17
+  it('titles the preview with a lower bound and opens the full list', () => {
+    let opened = 0;
+    const strip = renderPartial('preview', 6, { onOpenFullList: () => opened++ });
+
+    expect(text(strip)).toContain(COPY.previewTitle(6));
+    expect(text(strip)).toContain(COPY.partialReasons.preview);
+    expect(buttons(strip)).toEqual([COPY.openFullList, COPY.showGitHubList]);
+
+    strip.querySelectorAll('button')[0]?.click();
+    expect(opened).toBe(1);
+  });
+
+  // @req REQ-BC-17
+  it('never presents the preview as a collection', () => {
+    const body = text(renderPartial('preview', 6));
+    expect(body).not.toContain('collected');
+    expect(body).not.toContain('Collection complete');
+  });
+});

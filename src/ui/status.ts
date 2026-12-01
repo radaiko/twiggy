@@ -40,16 +40,30 @@ export function renderCollecting(n: number, { onStop }: { onStop?: () => void } 
 export function renderPartial(
   reason: PartialReason,
   n: number,
-  { onRetry, onShowList, onLoadMore }: { onRetry?: () => void; onShowList?: () => void; onLoadMore?: () => void } = {},
+  {
+    onRetry,
+    onShowList,
+    onLoadMore,
+    onOpenFullList,
+  }: { onRetry?: () => void; onShowList?: () => void; onLoadMore?: () => void; onOpenFullList?: () => void } = {},
 ): HTMLElement {
   const strip = element('div', 'twiggy-status twiggy-partial');
   strip.dataset.reason = reason;
-  const title = element('p', 'twiggy-status-title', COPY.partialTitle(n));
+  const title = element(
+    'p',
+    'twiggy-status-title',
+    reason === 'preview' ? COPY.previewTitle(n) : COPY.partialTitle(n),
+  );
   const detail = element('p', 'twiggy-status-detail', COPY.partialReasons[reason]);
   const actions = element('div', 'twiggy-status-actions');
   // REQ-BC-16: a budget stop is progress, not a failure; the user loads the next slice.
+  // REQ-BC-17: a preview has nothing to retry; it names the page that can be verified.
   const first =
-    reason === 'page-budget' ? button(COPY.loadMore, onLoadMore) : button(COPY.tryCollectingAgain, onRetry);
+    reason === 'page-budget'
+      ? button(COPY.loadMore, onLoadMore)
+      : reason === 'preview'
+        ? button(COPY.openFullList, onOpenFullList)
+        : button(COPY.tryCollectingAgain, onRetry);
   actions.append(first, button(COPY.showGitHubList, onShowList));
   strip.append(title, detail, actions);
   return strip;

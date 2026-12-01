@@ -1,0 +1,114 @@
+:root {
+  color-scheme: light dark;
+  --line: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+body {
+  margin: 0;
+  font: 14px/1.5 system-ui, sans-serif;
+}
+
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+h1 {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem;
+}
+
+.intro,
+.message,
+.empty {
+  margin: 0 0 1rem;
+}
+
+.intro {
+  opacity: 0.8;
+}
+
+.add {
+  display: flex;
+  gap: 0.5rem;
+  align-items: end;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.add label {
+  display: block;
+  font-weight: 600;
+  flex-basis: 100%;
+}
+
+.add input {
+  flex: 1 1 16rem;
+  font: inherit;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+button {
+  font: inherit;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: currentColor;
+}
+
+.message:empty {
+  display: none;
+}
+
+.hosts {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.hosts li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.hosts code {
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+.status.ok {
+  color: #1a7f37;
+}
+
+.broad {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.broad p {
+  margin: 0 0 0.5rem;
+}
+
+.reload {
+  margin-top: 0.5rem;
+}

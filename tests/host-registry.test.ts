@@ -1,7 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { ID_PREFIX, SCRIPT_FILE, STYLE_FILE, reconcile } from '../src/lib/host-registry';
+import {
+  ID_PREFIX,
+  SCRIPT_FILE,
+  STYLE_FILE,
+  grantedHosts,
+  hasBroadGrant,
+  hostPattern,
+  reconcile,
+} from '../src/lib/host-registry';
 
 interface FakeScript {
   id: string;
@@ -129,5 +137,30 @@ describe('reconcile', () => {
 
     expect(count(calls, 'unregister')).toBe(1);
     expect(scripts.map((script) => script.id)).toEqual([]);
+  });
+});
+
+describe('granted origins', () => {
+  // @req REQ-HA-2, REQ-HA-3
+  it('accepts only exact https host patterns', () => {
+    expect(hostPattern('https://ghe.example.com/*')).toBe('https://ghe.example.com/*');
+    expect(hostPattern('https://ghe.example.com:8443/*')).toBeNull();
+    expect(hostPattern('https://*/*')).toBeNull();
+    expect(hostPattern('*://*.example.com/*')).toBeNull();
+    expect(hostPattern('https://github.com/*')).toBeNull();
+  });
+
+  // @req REQ-HA-3
+  it('lists granted hosts once each and in input order', () => {
+    expect(grantedHosts([B, A, B, 'https://github.com/*', 'https://*/*'])).toEqual([B, A]);
+  });
+
+  // @req REQ-HA-4
+  it('names broad grants', () => {
+    expect(hasBroadGrant(['https://*/*'])).toBe(true);
+    expect(hasBroadGrant(['*://*/*'])).toBe(true);
+    expect(hasBroadGrant(['<all_urls>'])).toBe(true);
+    expect(hasBroadGrant([A])).toBe(false);
+    expect(hasBroadGrant([])).toBe(false);
   });
 });

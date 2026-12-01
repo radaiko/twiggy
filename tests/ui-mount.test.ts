@@ -568,16 +568,48 @@ describe('mount', () => {
     expect(document.querySelector('.twiggy-switch-hint')?.textContent).toBe(COPY.pageOneSwitchDescription);
   });
 
-  // @req REQ-TS-5
-  it('leaves the overview native', async () => {
+  // @req REQ-TS-5, REQ-BC-17
+  it('trees the overview as a preview and offers the full list', async () => {
     load('vscode-overview.html');
-    const before = bytes();
-    const { wired } = setup('/microsoft/vscode/branches', null, false);
+    const { win, wired } = setup('/microsoft/vscode/branches', null, true);
+    await settled();
+
+    expect(wired.view()).toBe('tree-partial');
+    expect(tree()).not.toBeNull();
+    expect(hiddenNow()).toBe(true);
+    expect(inertNow()).toBe(true);
+    expect(wired.rows()).toHaveLength(6);
+    expect(new Set(wired.rows().map((row) => row.section)).size).toBe(2);
+
+    const panel = document.querySelector<HTMLElement>('.twiggy-partial');
+    expect(panel?.dataset.reason).toBe('preview');
+    expect(panel?.textContent).toContain(COPY.previewTitle(6));
+
+    const open = [...document.querySelectorAll<HTMLButtonElement>('.twiggy-status-action')].find(
+      (button) => button.textContent === COPY.openFullList,
+    );
+    open?.click();
+    expect(win.navigate).toHaveBeenCalledWith('/microsoft/vscode/branches/all');
+  });
+
+  // @req REQ-TS-5, REQ-BC-17
+  it('returns the overview to native when the switch goes off', async () => {
+    load('vscode-overview.html');
+    const { wired } = setup('/microsoft/vscode/branches', null, true);
+    await settled();
+    expect(hiddenNow()).toBe(true);
+
+    flipSwitch();
     await settled();
 
     expect(wired.view()).toBe('off');
-    expect(twiggy()).toEqual([]);
-    expect(bytes()).toBe(before);
+    expect(tree()).toBeNull();
+    expect(hiddenNow()).toBe(false);
+    expect(inertNow()).toBe(false);
+    // The switch stays so the page can be turned back on; nothing else of Twiggy's remains.
+    expect(toolbar()).not.toBeNull();
+    expect(document.querySelector('.twiggy-partial')).toBeNull();
+    expect(region().querySelectorAll('a[data-component="BranchName"]').length).toBe(6);
   });
 
   // @req REQ-TB-4

@@ -15,15 +15,29 @@ describe('normalizeHost', () => {
   });
 
   // @req REQ-HA-2
-  it('rejects every non-plain-https input with its reason', () => {
+  it('accepts a port and drops it, because a match pattern carries none', () => {
+    expect(normalizeHost('ghe.example.com:8443')).toEqual({ ok: true, pattern: 'https://ghe.example.com/*' });
+    expect(normalizeHost('https://ghe.example.com:8443/x')).toEqual({
+      ok: true,
+      pattern: 'https://ghe.example.com/*',
+    });
+  });
+
+  // @req REQ-HA-2
+  it('accepts a single-label host', () => {
+    expect(normalizeHost('localhost')).toEqual({ ok: true, pattern: 'https://localhost/*' });
+    expect(normalizeHost('github')).toEqual({ ok: true, pattern: 'https://github/*' });
+  });
+
+  // @req REQ-HA-2
+  it('rejects every other input with its reason', () => {
     const rejected: Array<[string, string]> = [
       ['', 'empty'],
       ['   ', 'empty'],
       ['*', 'wildcard'],
       ['*.example.com', 'wildcard'],
       ['http://ghe.example.com', 'insecure'],
-      ['ghe.example.com:8443', 'port'],
-      ['localhost', 'no-dot'],
+      ['https://user:pass@ghe.example.com', 'invalid'],
       ['github.com', 'builtin'],
       ['www.github.com', 'builtin'],
       ['https://www.github.com/x', 'builtin'],

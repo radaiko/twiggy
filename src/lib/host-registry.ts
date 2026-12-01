@@ -24,17 +24,29 @@ export interface RegistryApi {
   };
 }
 
-function isRegisteredPattern(origin: string): boolean {
+// A granted origin that is exactly one normalised host pattern, else null. Anything broader
+// (https://*/*, *://*/*, a wildcard host) is never a host Twiggy registers for.
+export function hostPattern(origin: string): string | null {
   const match = /^https:\/\/([^/]+)\/\*$/.exec(origin);
   const host = match?.[1];
-  if (host === undefined) return false;
+  if (host === undefined) return null;
   const result = normalizeHost(host);
-  return result.ok && result.pattern === origin;
+  return result.ok && result.pattern === origin ? origin : null;
+}
+
+export function grantedHosts(origins: readonly string[]): string[] {
+  return [...new Set(origins.map(hostPattern).filter((pattern): pattern is string => pattern !== null))];
+}
+
+export function hasBroadGrant(origins: readonly string[]): boolean {
+  return origins.some(
+    (origin) => origin === 'https://*/*' || origin === '*://*/*' || origin === '<all_urls>',
+  );
 }
 
 export async function reconcile(api: RegistryApi): Promise<void> {
   const { origins = [] } = await api.permissions.getAll();
-  const wanted = new Set(origins.filter(isRegisteredPattern).map((pattern) => `${ID_PREFIX}${pattern}`));
+  const wanted = new Set(grantedHosts(origins).map((pattern) => `${ID_PREFIX}${pattern}`));
   const existing = new Set((await api.scripting.getRegisteredContentScripts()).map((script) => script.id));
 
   const toRegister = [...wanted].filter((id) => !existing.has(id));
